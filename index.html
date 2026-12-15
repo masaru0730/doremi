@@ -188,7 +188,17 @@
   .topbar button:active { -webkit-transform: translateY(3px); transform: translateY(3px); box-shadow: 0 1px 0 var(--lav-d); }
   .topbar button { white-space: nowrap; -webkit-flex: none; flex: none; }
   #songTitle { font-size: 1rem; }
-  .staff-box { border-radius: 28px; margin: 12px 0; padding: 8px; }
+  .staff-box { border-radius: 28px; margin: 12px 0; padding: 8px; position: relative; }
+  /* 曲あそびの 音符（五線譜の上に かさねて よこに すべらせる） */
+  #trackClip { position: absolute; overflow: hidden; pointer-events: none; }
+  #trackSvg { position: absolute; left: 0; top: 0; display: block; will-change: transform; }
+
+  /* ふるい iPad / iPhone 用の かるい モード（html に class="lite" が つく） */
+  .lite body::before, .lite body::after { display: none; }
+  .lite *, .lite *::before, .lite *::after { animation: none !important; transition: none !important; }
+  .lite * { -webkit-filter: none !important; filter: none !important; -webkit-filter: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .lite .break-card, .lite dialog { box-shadow: 0 8px 0 var(--card-shadow) !important; }
+  .lite .stage-card.locked { opacity: .45; }
   svg { width: 100%; height: auto; display: block; }
   .msg { font-family: var(--font-pop); font-size: 2rem; height: 2.2em; line-height: 2.2em; -webkit-text-stroke: 5px #fff; paint-order: stroke fill; }
   .msg.good { color: var(--mint-d); animation: boing .35s; }
@@ -875,7 +885,9 @@ document.body.appendChild(fxCanvas);
 var fxCtx = fxCanvas.getContext('2d');
 var sparks = [], fxRunning = false;
 // ふるい iPhone / iPad（iOS 12 まで）は 花火を へらして かるくする
-var FX_LITE = /(iPhone|iPad|iPod).* OS ([5-9]|1[0-2])_/.test(navigator.userAgent);
+// （パソコンで ためすときは アドレスの うしろに ?lite を つける）
+var FX_LITE = /(iPhone|iPad|iPod).* OS ([5-9]|1[0-2])_/.test(navigator.userAgent) || /[?&]lite/.test(location.search);
+if (FX_LITE) document.documentElement.className += ' lite';
 function fxResize() {
   var dpr = FX_LITE ? 1 : (window.devicePixelRatio || 1);
   fxCanvas.width = innerWidth * dpr; fxCanvas.height = innerHeight * dpr;
@@ -886,16 +898,18 @@ addEventListener('resize', fxResize); fxResize();
 // (x, y) は画面上の位置。count = 火花の数、power = 広がる勢い
 function burst(x, y, color, count, power) { if (count === undefined) count = 36; if (power === undefined) power = 1;
   var golds = ['#ffd54a', '#fff3b0', '#ffffff'];
-  if (FX_LITE) count = Math.ceil(count / 2);
+  if (FX_LITE) count = Math.ceil(count / 3);   // かるい モード：火花を 3ぶんの1 に
   for (var i = 0; i < count; i++) {
     var a = (Math.PI * 2 * i) / count + Math.random() * 0.3;
     var sp = (2.5 + Math.random() * 3.5) * power;
     sparks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1,
-      decay: 0.014 + Math.random() * 0.012, size: 2 + Math.random() * 2.5,
+      decay: (0.014 + Math.random() * 0.012) * (FX_LITE ? 1.6 : 1), size: (2 + Math.random() * 2.5) * (FX_LITE ? 1.3 : 1),
       color: Math.random() < 0.35 ? golds[i % 3] : color });
   }
+  fxGuard = fxGuardRect();   // 五線譜の 位置は 花火を だす ときに 1回だけ しらべる
   if (!fxRunning) { fxRunning = true; requestAnimationFrame(fxLoop); }
 }
+var fxGuard = null, fxDirty = null;   // fxDirty = まえの フレームで 描いた はんい（そこだけ 消す）
 // いま 見えている 五線譜（ここには 花火を かかない ＝ 音符が かくれない）
 function fxGuardRect() {
   var s = document.querySelector('.screen.active svg.fx-guard');
@@ -904,8 +918,9 @@ function fxGuardRect() {
   return r.width ? r : null;
 }
 function fxLoop() {
-  fxCtx.clearRect(0, 0, innerWidth, innerHeight);
-  var g = fxGuardRect();
+  if (fxDirty) fxCtx.clearRect(fxDirty[0], fxDirty[1], fxDirty[2] - fxDirty[0], fxDirty[3] - fxDirty[1]);
+  var g = fxGuard;
+  var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   fxCtx.save();
   if (g) {
     // がめん ぜんたい から 五線譜の しかくを くりぬいた 形で クリップする
@@ -919,15 +934,21 @@ function fxLoop() {
     p.x += p.vx; p.y += p.vy;
     p.vx *= 0.96; p.vy = p.vy * 0.96 + 0.09;   // 空気抵抗と重力で、しだれるように落ちる
     p.life -= p.decay;
-    fxCtx.globalAlpha = Math.max(p.life, 0);
+    if (p.life <= 0) continue;
+    var r = p.size * (0.5 + p.life / 2);
+    fxCtx.globalAlpha = p.life;
     fxCtx.fillStyle = p.color;
-    fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.size * (0.5 + p.life / 2), 0, Math.PI * 2); fxCtx.fill();
+    if (FX_LITE) fxCtx.fillRect(p.x - r, p.y - r, r * 2, r * 2);   // しかく の ほうが かるい
+    else { fxCtx.beginPath(); fxCtx.arc(p.x, p.y, r, 0, Math.PI * 2); fxCtx.fill(); }
+    if (p.x - r < x0) x0 = p.x - r; if (p.y - r < y0) y0 = p.y - r;
+    if (p.x + r > x1) x1 = p.x + r; if (p.y + r > y1) y1 = p.y + r;
   }
+  fxDirty = x1 > x0 ? [Math.floor(x0) - 2, Math.floor(y0) - 2, Math.ceil(x1) + 2, Math.ceil(y1) + 2] : null;
   fxCtx.restore();
   fxCtx.globalAlpha = 1;
   sparks = sparks.filter(function (p) { return p.life > 0; });
   if (sparks.length) requestAnimationFrame(fxLoop);
-  else { fxCtx.clearRect(0, 0, innerWidth, innerHeight); fxRunning = false; }
+  else { fxCtx.clearRect(0, 0, innerWidth, innerHeight); fxRunning = false; fxDirty = null; }
 }
 // 五線譜（SVG）の すぐ 外がわ（上 または 下）から 花火を出す。x は SVG の中の よこの位置
 function burstAtSvg(svg, viewW, x, side, color, count, power) {
@@ -1055,6 +1076,7 @@ var JUDGE_X = 170;     // 判定ライン
 var PERFECT = 0.13;    // ぴったり！の幅（秒）… 100てん
 var GOOD = 0.40;       // いいね！の幅（秒）… 80てん（タイミングが ずれても OK）
 var COUNT_IN = 4;      // はじまる前のカウント（拍）
+var TRACK_OFF = 40;    // 音符SVGの 左はしの よゆう（さいしょの 音符が 切れないように）
 var play = null;
 
 function startSong(song, auto) {
@@ -1084,7 +1106,21 @@ function startSong(song, auto) {
     var color = data.color ? COLORS[n.name] : '#222';
     track += ("<g id=\"n" + (i) + "\">" + (noteSvg(n, n.beat * PPB, color, n.dur)) + "</g>");
   });
-  svg.innerHTML = ("\n    <defs><clipPath id=\"clip\"><rect x=\"112\" y=\"0\" width=\"688\" height=\"230\"/></clipPath></defs>\n    " + (staffLines(20, 790)) + "\n    <rect x=\"" + (JUDGE_X - 18) + "\" y=\"" + (BOTTOM - 4 * GAP - 40) + "\" width=\"36\" height=\"" + (4 * GAP + 80) + "\" rx=\"18\" fill=\"rgba(255,126,179,.18)\" stroke=\"#ff7eb3\" stroke-width=\"3\"/>\n    <g clip-path=\"url(#clip)\"><g id=\"track\">" + (track) + "</g></g>\n    <text id=\"countText\" x=\"" + (JUDGE_X) + "\" y=\"34\" text-anchor=\"middle\" font-size=\"30\" font-weight=\"bold\" fill=\"#e5578f\"></text>");
+  // うごかない ぶぶん（五線・はんていライン・カウント）
+  svg.innerHTML = ("\n    " + (staffLines(20, 790)) + "\n    <rect x=\"" + (JUDGE_X - 18) + "\" y=\"" + (BOTTOM - 4 * GAP - 40) + "\" width=\"36\" height=\"" + (4 * GAP + 80) + "\" rx=\"18\" fill=\"rgba(255,126,179,.18)\" stroke=\"#ff7eb3\" stroke-width=\"3\"/>\n    <text id=\"countText\" x=\"" + (JUDGE_X) + "\" y=\"34\" text-anchor=\"middle\" font-size=\"30\" font-weight=\"bold\" fill=\"#e5578f\"></text>");
+  // うごく ぶぶん（音符）は べつの SVG に して、まるごと すべらせる。
+  // まいかい 描きなおさないので、ふるい iPad でも かくつきにくい
+  var trackW = totalBeats * PPB + TRACK_OFF + 60;
+  var box = svg.parentNode;
+  var clipEl = document.getElementById('trackClip');
+  if (!clipEl) {
+    clipEl = document.createElement('div');
+    clipEl.id = 'trackClip';
+    box.appendChild(clipEl);
+  }
+  clipEl.innerHTML = ("<svg id=\"trackSvg\" viewBox=\"0 0 " + (trackW) + " 230\" preserveAspectRatio=\"xMinYMin meet\"><g transform=\"translate(" + (TRACK_OFF) + ",0)\">" + (track) + "</g></svg>");
+  play.trackW = trackW;
+  play.lastX = null; play.lastCount = null;
 
   var tempoLabel = TEMPOS.find(function (t) { return t.rate === data.tempo; }).label;
   document.getElementById('songTitle').textContent = (auto ? '🎧 おてほん：' : '') + song.title + '（' + tempoLabel + '）';
@@ -1092,8 +1128,30 @@ function startSong(song, auto) {
   setSongMsg('', '');
   makePiano(document.getElementById('songPad'), notes, pressSong);
   document.querySelectorAll('.screen').forEach(function (el) { return el.classList.toggle('active', el.id === 'song'); });
+  layoutTrack();
   play.raf = requestAnimationFrame(songLoop);
 }
+
+// 音符の SVG を、五線譜の SVG に ぴったり かさなる 位置・大きさに する
+// （五線譜は よこ 800 × たて 230 の 目もり。x=112 より 左は 見せない）
+function layoutTrack() {
+  var p = play, clipEl = document.getElementById('trackClip');
+  if (!p || !clipEl) return;
+  var svg = document.getElementById('songStaff'), box = svg.parentNode;
+  var sr = svg.getBoundingClientRect(), br = box.getBoundingClientRect();
+  if (!sr.width) return;
+  var k = Math.min(sr.width / 800, sr.height / 230);         // 1目もり = k ピクセル
+  var ox = sr.left - br.left - box.clientLeft + (sr.width - 800 * k) / 2;
+  var oy = sr.top - br.top - box.clientTop + (sr.height - 230 * k) / 2;
+  var st = clipEl.style;
+  st.left = (ox + 112 * k) + 'px'; st.top = oy + 'px';
+  st.width = (688 * k) + 'px'; st.height = (230 * k) + 'px';
+  var ts = document.getElementById('trackSvg').style;
+  ts.width = (p.trackW * k) + 'px'; ts.height = (230 * k) + 'px';
+  p.k = k; p.lastX = null;
+}
+addEventListener('resize', function () { return setTimeout(layoutTrack, 50); });
+addEventListener('orientationchange', function () { return setTimeout(layoutTrack, 300); });
 
 function stopSong() {
   if (play) cancelAnimationFrame(play.raf);
@@ -1104,14 +1162,22 @@ function songLoop() {
   if (!play) return;
   var p = play, now = ctx.currentTime;
   var beat = (now - p.t0) / p.spb;
-  document.getElementById('track').setAttribute('transform', ("translate(" + (JUDGE_X - beat * PPB) + ",0)"));
+  // 音符の SVG を よこに すべらせる（translate3d で GPU に まかせる）
+  var x = Math.round((JUDGE_X - 112 - TRACK_OFF - beat * PPB) * (p.k || 1));
+  if (x !== p.lastX) {
+    var st = document.getElementById('trackSvg').style;
+    st.webkitTransform = st.transform = ("translate3d(" + (x) + "px,0,0)");
+    p.lastX = x;
+  }
 
   // メトロノームを少し先まで予約
   while (p.nextTick <= p.totalBeats && p.t0 + p.nextTick * p.spb < now + 0.15) {
     playTick(Math.max(now, p.t0 + p.nextTick * p.spb), p.nextTick % p.song.beatsPerBar === 0);
     p.nextTick++;
   }
-  document.getElementById('countText').textContent = beat < 0 ? Math.ceil(-beat) : '';
+  // カウントの 数字は かわった ときだけ 書きかえる（まいフレーム 書くと ふりがな処理が 走って 重い）
+  var count = beat < 0 ? String(Math.ceil(-beat)) : '';
+  if (count !== p.lastCount) { document.getElementById('countText').textContent = count; p.lastCount = count; }
 
   for (var _i10 = 0, _a10 = p.notes; _i10 < _a10.length; _i10++) { var n = _a10[_i10];
     if (n.judged) continue;
