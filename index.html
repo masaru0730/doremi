@@ -413,7 +413,7 @@
     <span id="songTitle"></span>
     <span class="combo" id="combo"></span>
   </div>
-  <div class="staff-box"><svg id="songStaff" viewBox="0 0 800 230"></svg></div>
+  <div class="staff-box"><svg id="songStaff" class="fx-guard" viewBox="0 0 800 230"></svg></div>
   <div class="msg" id="songMsg"></div>
   <div class="pad" id="songPad"></div>
   <div class="keys-help">パソコンでは キーボードでも ひけるよ：A S D F G H J K ＝ ど〜たかい ど（Z X C ＝ ひくい そ・ら・し）</div>
@@ -426,7 +426,7 @@
     <span id="counter">1 / 10</span>
   </div>
   <div class="stars" id="starRow"></div>
-  <div class="staff-box"><svg id="quizStaff" viewBox="0 0 400 230"></svg></div>
+  <div class="staff-box"><svg id="quizStaff" class="fx-guard" viewBox="0 0 400 230"></svg></div>
   <div class="msg" id="quizMsg"></div>
   <div class="pad" id="quizPad"></div>
 </div>
@@ -439,7 +439,7 @@
   </div>
   <div class="stars" id="symStars"></div>
   <div class="sym-q" id="symQ"></div>
-  <div class="staff-box"><svg id="symStaff" viewBox="0 0 400 230"></svg></div>
+  <div class="staff-box"><svg id="symStaff" class="fx-guard" viewBox="0 0 400 230"></svg></div>
   <div class="choices" id="symChoices"></div>
   <div class="explain" id="symExplain"></div>
   <button class="big-btn" id="symNext" style="visibility:hidden">つぎへ ▶</button>
@@ -874,8 +874,10 @@ fxCanvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;poi
 document.body.appendChild(fxCanvas);
 var fxCtx = fxCanvas.getContext('2d');
 var sparks = [], fxRunning = false;
+// ふるい iPhone / iPad（iOS 12 まで）は 花火を へらして かるくする
+var FX_LITE = /(iPhone|iPad|iPod).* OS ([5-9]|1[0-2])_/.test(navigator.userAgent);
 function fxResize() {
-  var dpr = window.devicePixelRatio || 1;
+  var dpr = FX_LITE ? 1 : (window.devicePixelRatio || 1);
   fxCanvas.width = innerWidth * dpr; fxCanvas.height = innerHeight * dpr;
   fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
@@ -884,6 +886,7 @@ addEventListener('resize', fxResize); fxResize();
 // (x, y) は画面上の位置。count = 火花の数、power = 広がる勢い
 function burst(x, y, color, count, power) { if (count === undefined) count = 36; if (power === undefined) power = 1;
   var golds = ['#ffd54a', '#fff3b0', '#ffffff'];
+  if (FX_LITE) count = Math.ceil(count / 2);
   for (var i = 0; i < count; i++) {
     var a = (Math.PI * 2 * i) / count + Math.random() * 0.3;
     var sp = (2.5 + Math.random() * 3.5) * power;
@@ -893,8 +896,25 @@ function burst(x, y, color, count, power) { if (count === undefined) count = 36;
   }
   if (!fxRunning) { fxRunning = true; requestAnimationFrame(fxLoop); }
 }
+// いま 見えている 五線譜（ここには 花火を かかない ＝ 音符が かくれない）
+function fxGuardRect() {
+  var s = document.querySelector('.screen.active svg.fx-guard');
+  if (!s) return null;
+  var r = s.getBoundingClientRect();
+  return r.width ? r : null;
+}
 function fxLoop() {
   fxCtx.clearRect(0, 0, innerWidth, innerHeight);
+  var g = fxGuardRect();
+  fxCtx.save();
+  if (g) {
+    // がめん ぜんたい から 五線譜の しかくを くりぬいた 形で クリップする
+    // （外がわは 時計まわり、内がわは 反時計まわりに なぞると 穴が あく）
+    fxCtx.beginPath();
+    fxCtx.moveTo(0, 0); fxCtx.lineTo(innerWidth, 0); fxCtx.lineTo(innerWidth, innerHeight); fxCtx.lineTo(0, innerHeight); fxCtx.closePath();
+    fxCtx.moveTo(g.left, g.top); fxCtx.lineTo(g.left, g.bottom); fxCtx.lineTo(g.right, g.bottom); fxCtx.lineTo(g.right, g.top); fxCtx.closePath();
+    fxCtx.clip();
+  }
   for (var _i9 = 0, _a9 = sparks; _i9 < _a9.length; _i9++) { var p = _a9[_i9];
     p.x += p.vx; p.y += p.vy;
     p.vx *= 0.96; p.vy = p.vy * 0.96 + 0.09;   // 空気抵抗と重力で、しだれるように落ちる
@@ -903,15 +923,16 @@ function fxLoop() {
     fxCtx.fillStyle = p.color;
     fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.size * (0.5 + p.life / 2), 0, Math.PI * 2); fxCtx.fill();
   }
+  fxCtx.restore();
   fxCtx.globalAlpha = 1;
   sparks = sparks.filter(function (p) { return p.life > 0; });
   if (sparks.length) requestAnimationFrame(fxLoop);
   else { fxCtx.clearRect(0, 0, innerWidth, innerHeight); fxRunning = false; }
 }
-// 五線譜（SVG）の中の座標から花火を出す
-function burstAtSvg(svg, viewW, x, y, color, count, power) {
+// 五線譜（SVG）の すぐ 外がわ（上 または 下）から 花火を出す。x は SVG の中の よこの位置
+function burstAtSvg(svg, viewW, x, side, color, count, power) {
   var r = svg.getBoundingClientRect(), k = r.width / viewW;
-  burst(r.left + x * k, r.top + y * k, color, count, power);
+  burst(r.left + x * k, side === 'bottom' ? r.bottom + 4 : r.top - 4, color, count, power);
 }
 // 結果画面のお祝い花火
 function celebrate(times) {
@@ -1148,7 +1169,7 @@ function judge(n, kind) {
       if (e.getAttribute('fill') && e.getAttribute('fill') !== '#fff') e.setAttribute('fill', COLORS[n.name]);
       if (e.getAttribute('stroke')) e.setAttribute('stroke', COLORS[n.name]);
     });
-    burstAtSvg(document.getElementById('songStaff'), 800, JUDGE_X, yOf(n.step), COLORS[n.name],
+    burstAtSvg(document.getElementById('songStaff'), 800, JUDGE_X, 'top', COLORS[n.name],
                kind === 'perfect' ? 40 : 22, kind === 'perfect' ? 1.1 : 0.75);
     p.points += kind === 'perfect' ? 100 : 80;
     p.combo++; p.maxCombo = Math.max(p.maxCombo, p.combo);
@@ -1249,8 +1270,8 @@ function answerQuiz(name) {
     var f = current.freq;
     setTimeout(function () { return playNote(f); }, 750);   // ピンポンの あとに その おとを きかせる
     var qs = document.getElementById('quizStaff');
-    burstAtSvg(qs, 400, 240, yOf(current.step), COLORS[current.name], 60, 1.3);
-    setTimeout(function () { return burstAtSvg(qs, 400, 120 + Math.random() * 220, 40 + Math.random() * 60,
+    burstAtSvg(qs, 400, 240, 'top', COLORS[current.name], 60, 1.3);
+    setTimeout(function () { return burstAtSvg(qs, 400, 60 + Math.random() * 280, 'bottom',
       COLORS[NAMES[Math.floor(Math.random() * 7)]], 40, 1); }, 250);
     quizTimer = setTimeout(nextQuiz, 1700);
   } else {
@@ -1460,7 +1481,7 @@ function answerSym(i) {
     playPinpon();
     var rc = btns[i].getBoundingClientRect();
     burst(rc.left + rc.width / 2, rc.top + rc.height / 2, '#f5b301', 50, 1.2);
-    burstAtSvg(document.getElementById('symStaff'), 400, 240, 110, COLORS[NAMES[Math.floor(Math.random() * 7)]], 40, 1);
+    burstAtSvg(document.getElementById('symStaff'), 400, 200, 'top', COLORS[NAMES[Math.floor(Math.random() * 7)]], 40, 1);
   } else {
     data.miss[key] = (data.miss[key] || 0) + 1;
     btns[i].classList.add('wrong');
