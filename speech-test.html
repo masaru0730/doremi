@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>よみあげ テスト</title>
+<style>
+/* トレインクエスト用の「読み上げ（音声合成）」が iPad（iOS 9）で使えるか確かめるページ */
+body {
+  margin: 0; padding: 16px 16px 40px; background: #000; color: #fff;
+  font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+h1 { font-size: 26px; margin: 4px 0 10px; }
+h2 { font-size: 20px; margin: 22px 0 8px; color: #ffd400; }
+p { margin: 6px 0; font-size: 16px; line-height: 1.5; }
+.box { border: 4px solid #fff; border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
+#status { font-size: 17px; line-height: 1.6; }
+.ok { color: #7ee07e; }
+.ng { color: #ff6b6b; }
+button {
+  font-size: 20px; padding: 12px 14px; margin: 5px 4px; border-radius: 10px;
+  border: 3px solid #fff; background: #1f2a6b; color: #fff; cursor: pointer;
+  -webkit-appearance: none;
+}
+button.pair { background: #3b2a6b; }
+button.stop { background: #7a1f1f; }
+button.on { border-color: #ffd400; color: #ffd400; }
+.row { margin: 4px 0; }
+.val { display: inline-block; min-width: 60px; text-align: center; font-size: 22px; }
+input[type=text] { font-size: 20px; padding: 10px; width: 60%; border-radius: 8px; border: 2px solid #fff; }
+#log { font-size: 14px; line-height: 1.5; max-height: 220px; overflow-y: scroll; -webkit-overflow-scrolling: touch;
+  background: #111; padding: 8px; border-radius: 8px; }
+</style>
+</head>
+<body>
+
+<h1>🔊 よみあげ テスト（トレインクエスト用）</h1>
+<p>ボタンを押すと、その言葉を iPad が読み上げます。音が出ないときは、iPad の横の消音スイッチと音量を確かめてください。</p>
+
+<div class="box" id="status">しらべています…</div>
+
+<h2>① ゲームの問題（ひらがな）</h2>
+<div id="q1"></div>
+
+<h2>② 「は」を「わ」と読むか くらべる</h2>
+<p>左がひらがなだけ、右が漢字まじり（画面には出さず、読み上げ用にだけ使う想定）です。</p>
+<div id="q2"></div>
+
+<h2>③ 鳴き声・のりもの（読み間違いが出やすいもの）</h2>
+<div id="q3"></div>
+
+<h2>④ せいかい・まちがい・ゴール</h2>
+<div id="q4"></div>
+
+<h2>⑤ はやさ・こえの高さ</h2>
+<div class="row">はやさ：
+  <button id="rateDown">－</button><span class="val" id="rateVal"></span><button id="rateUp">＋</button></div>
+<div class="row">たかさ：
+  <button id="pitchDown">－</button><span class="val" id="pitchVal"></span><button id="pitchUp">＋</button></div>
+
+<h2>⑥ こえの しゅるい</h2>
+<div id="voices"></div>
+
+<h2>⑦ すきな言葉を ためす</h2>
+<div class="row"><input type="text" id="free" value="しんかんせんで ゴールを めざそう"> <button id="freeBtn">よむ</button></div>
+
+<h2>⑧ まとめて</h2>
+<button id="allBtn">①を ぜんぶ つづけて よむ</button>
+<button class="stop" id="stopBtn">■ とめる</button>
+
+<h2>きろく</h2>
+<div id="log"></div>
+
+<script>
+(function () {
+  var Q1 = [
+    'あかは どっち？', 'オレンジは どれ？', 'まるは どっち？', 'おおきいのは どっち？',
+    'りんご みっつは どれ？', 'しょうぼうしゃは どっち？', 'ペンギンは どれ？',
+    'いぬの つぎは どれ？', 'なかまはずれは どれ？', 'この かげは どれ？'
+  ];
+  // [ひらがなだけ, 読み上げ用の漢字まじり]
+  var Q2 = [
+    ['あかは どっち？', '赤は どっち？'],
+    ['いぬの つぎは どれ？', '犬の 次は どれ？'],
+    ['おおきいのは どっち？', '大きいのは どっち？'],
+    ['この かげは どれ？', 'この 影は どれ？']
+  ];
+  var Q3 = [
+    '「ワンワン」って なくのは どっち？', '「ニャーニャー」って なくのは どっち？',
+    '「モーモー」って なくのは どっち？', '「メェー」って なくのは どっち？',
+    '「コケコッコー」って なくのは どっち？', '「ヒヒーン」って なくのは どっち？',
+    '「ケロケロ」って なくのは どっち？', 'きゅうきゅうしゃは どっち？', 'パトカーは どっち？'
+  ];
+  var Q4 = ['せいかい！', 'あれれ？ こっちじゃないみたい', 'ゴール！ よくできました！', 'ステージを えらんでね'];
+
+  var synth = window.speechSynthesis;
+  var hasSpeech = !!(synth && window.SpeechSynthesisUtterance);
+  var rate = 1.0, pitch = 1.0;
+  var voice = null;               // えらんだ こえ（null なら おまかせ）
+  var keep = [];                  // iOS で 読み上げが とちゅうで 消えないように 参照を のこす
+  var logEl = document.getElementById('log');
+  var statusEl = document.getElementById('status');
+
+  function $(id) { return document.getElementById(id); }
+  function log(s) {
+    var d = new Date();
+    var t = ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+    logEl.innerHTML = t + ' ' + s + '<br>' + logEl.innerHTML;
+  }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+  function speak(text, onDone) {
+    if (!hasSpeech) { log('<span class="ng">この ブラウザは 読み上げに 対応していません</span>'); return; }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP';
+    u.rate = rate;
+    u.pitch = pitch;
+    if (voice) u.voice = voice;
+    var t0 = new Date().getTime();
+    u.onstart = function () { log('▶ はじまり：' + esc(text)); };
+    u.onend = function () {
+      log('<span class="ok">■ おわり（' + ((new Date().getTime() - t0) / 1000).toFixed(1) + 'びょう）</span>');
+      if (onDone) onDone();
+    };
+    u.onerror = function (e) { log('<span class="ng">× エラー：' + esc(e && e.error ? e.error : '?') + '</span>'); };
+    keep.push(u);
+    if (keep.length > 20) keep.shift();
+    synth.speak(u);
+  }
+
+  function addButtons(boxId, list, cls) {
+    var box = $(boxId);
+    for (var i = 0; i < list.length; i++) {
+      (function (item) {
+        var b = document.createElement('button');
+        if (cls) b.className = cls;
+        b.innerHTML = esc(item);
+        b.addEventListener('click', function () { if (hasSpeech) synth.cancel(); speak(item); }, false);
+        box.appendChild(b);
+      })(list[i]);
+    }
+  }
+  addButtons('q1', Q1);
+  (function () {
+    var box = $('q2');
+    for (var i = 0; i < Q2.length; i++) {
+      var row = document.createElement('div');
+      row.className = 'row';
+      box.appendChild(row);
+      for (var j = 0; j < 2; j++) {
+        (function (text, isKanji) {
+          var b = document.createElement('button');
+          b.className = isKanji ? 'pair' : '';
+          b.innerHTML = esc(text);
+          b.addEventListener('click', function () { if (hasSpeech) synth.cancel(); speak(text); }, false);
+          row.appendChild(b);
+        })(Q2[i][j], j === 1);
+      }
+    }
+  })();
+  addButtons('q3', Q3);
+  addButtons('q4', Q4);
+
+  // はやさ・たかさ
+  function showVals() {
+    $('rateVal').innerHTML = rate.toFixed(1);
+    $('pitchVal').innerHTML = pitch.toFixed(1);
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, Math.round(v * 10) / 10)); }
+  $('rateDown').addEventListener('click', function () { rate = clamp(rate - 0.1, 0.1, 2); showVals(); speak('はやさは これくらい'); }, false);
+  $('rateUp').addEventListener('click', function () { rate = clamp(rate + 0.1, 0.1, 2); showVals(); speak('はやさは これくらい'); }, false);
+  $('pitchDown').addEventListener('click', function () { pitch = clamp(pitch - 0.1, 0.5, 2); showVals(); speak('こえの たかさは これくらい'); }, false);
+  $('pitchUp').addEventListener('click', function () { pitch = clamp(pitch + 0.1, 0.5, 2); showVals(); speak('こえの たかさは これくらい'); }, false);
+  showVals();
+
+  // すきな言葉
+  $('freeBtn').addEventListener('click', function () { if (hasSpeech) synth.cancel(); speak($('free').value); }, false);
+
+  // まとめて
+  $('allBtn').addEventListener('click', function () {
+    if (!hasSpeech) return;
+    synth.cancel();
+    var i = 0;
+    function next() { if (i < Q1.length) speak(Q1[i++], next); }
+    next();
+  }, false);
+  $('stopBtn').addEventListener('click', function () { if (hasSpeech) synth.cancel(); log('とめました'); }, false);
+
+  // こえの いちらん（iOS では あとから 読みこまれることが あるので 何回か しらべる）
+  var voiceBtns = [];
+  function drawVoices() {
+    if (!hasSpeech) return 0;
+    var all = synth.getVoices() || [];
+    var ja = [];
+    for (var i = 0; i < all.length; i++) {
+      if (String(all[i].lang).replace('_', '-').toLowerCase().indexOf('ja') === 0) ja.push(all[i]);
+    }
+    var box = $('voices');
+    box.innerHTML = '';
+    voiceBtns = [];
+    var auto = document.createElement('button');
+    auto.innerHTML = 'おまかせ';
+    auto.className = voice ? '' : 'on';
+    auto.addEventListener('click', function () { voice = null; markVoice(auto); speak('おまかせの こえです'); }, false);
+    box.appendChild(auto);
+    voiceBtns.push(auto);
+    for (var k = 0; k < ja.length; k++) {
+      (function (v) {
+        var b = document.createElement('button');
+        b.innerHTML = esc(v.name) + '（' + esc(v.lang) + '）';
+        if (voice && voice.name === v.name) b.className = 'on';
+        b.addEventListener('click', function () { voice = v; markVoice(b); speak('この こえで よみます'); }, false);
+        box.appendChild(b);
+        voiceBtns.push(b);
+      })(ja[k]);
+    }
+    statusEl.innerHTML = statusText(all.length, ja.length);
+    return all.length;
+  }
+  function markVoice(btn) {
+    for (var i = 0; i < voiceBtns.length; i++) voiceBtns[i].className = voiceBtns[i] === btn ? 'on' : '';
+  }
+  function statusText(all, ja) {
+    var ua = navigator.userAgent;
+    var m = ua.match(/OS (\d+)_(\d+)(?:_(\d+))?/);
+    var ios = m ? 'iOS ' + m[1] + '.' + m[2] + (m[3] ? '.' + m[3] : '') : '（iOS ではない）';
+    return '読み上げ機能：' + (hasSpeech ? '<span class="ok">あり ○</span>' : '<span class="ng">なし ×</span>') +
+      '<br>日本語のこえ：' + (ja ? '<span class="ok">' + ja + 'しゅるい</span>' :
+        '<span class="ng">見つからない</span>（おまかせで 読めるか ためしてください）') +
+      '（ぜんぶで ' + all + 'しゅるい）<br>きかい：' + esc(ios);
+  }
+  if (hasSpeech) {
+    statusEl.innerHTML = statusText(0, 0);
+    if ('onvoiceschanged' in synth) synth.onvoiceschanged = drawVoices;
+    var tries = 0;
+    (function poll() {
+      if (drawVoices() > 0 || ++tries > 20) return;
+      setTimeout(poll, 300);
+    })();
+  } else {
+    statusEl.innerHTML = statusText(0, 0);
+  }
+})();
+</script>
+</body>
+</html>
