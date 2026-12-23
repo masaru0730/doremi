@@ -114,6 +114,9 @@ rt { font-size: 18px; }
 @-webkit-keyframes blink { to { visibility: hidden; } }
 @keyframes blink { to { visibility: hidden; } }
 
+#gateTrain { margin: 16% auto 40px; width: 300px; height: 96px; }
+#gateTrain svg { width: 300px; height: 96px; display: block; }
+
 #opGlow {
   position: absolute; left: 50%; top: 28%; width: 760px; height: 760px; margin: -380px 0 0 -380px;
   border-radius: 50%;
@@ -246,7 +249,12 @@ rt { font-size: 18px; }
   <div class="win btnwin" id="cfNo"><span class="cursor">▶</span>つづける</div>
 </div>
 
-<div class="overlay" id="start">
+<div class="overlay" id="gate">
+  <div id="gateTrain"></div>
+  <div class="win btnwin"><span class="cursor">▶</span>がめんを <ruby>タッチ<rt>たっち</rt></ruby>してね</div>
+</div>
+
+<div class="overlay" id="start" style="display:none;">
   <div id="opFx"></div>
   <div id="opGlow"></div>
   <div id="opTitle" class="gold"></div>
@@ -254,7 +262,7 @@ rt { font-size: 18px; }
   <div id="opBtn"><div class="win btnwin" id="startBtn"><span class="cursor">▶</span><ruby>スタート<rt>すたーと</rt></ruby></div></div>
   <div id="opRail"></div>
   <div id="opRunner"><span id="titleTrain"></span></div>
-  <div id="ver" style="position:absolute;right:1%;bottom:1%;font-size:18px;color:rgba(255,255,255,.75);">Twemoji CC BY 4.0　ver.1223c</div>
+  <div id="ver" style="position:absolute;right:1%;bottom:1%;font-size:18px;color:rgba(255,255,255,.75);">Twemoji CC BY 4.0　ver.1223d</div>
 </div>
 
 <div class="overlay" id="goal" style="display:none;">
@@ -791,6 +799,7 @@ rt { font-size: 18px; }
     '</svg>';
   document.getElementById('train').innerHTML = TRAIN_SVG;
   document.getElementById('titleTrain').innerHTML = TRAIN_SVG;
+  document.getElementById('gateTrain').innerHTML = TRAIN_SVG;
   var trainEl = document.getElementById('train');
   var cur = { x: START.x, y: START.y };
 
@@ -1055,14 +1064,22 @@ rt { font-size: 18px; }
     fx.innerHTML = out;
   })();
 
-  // 曲は iPad の きまりで、さいしょに 画面に さわるまで 鳴らせない。タイトルの どこを さわっても 鳴りはじめる
-  function titleTouch() { if (!started) { unlockAudio(); startMusic(); } }
-  document.getElementById('start').addEventListener('touchend', titleTouch, false);
-  document.getElementById('start').addEventListener('click', titleTouch, false);
+  // iPad の きまりで、さいしょに 画面に さわるまで 音は 鳴らせない。
+  // だから タイトルの まえに 1回 タッチしてもらい、曲と いっしょに タイトルを はじめる
+  var titleAt = 0;
+  onRelease(document.getElementById('gate'), function () {
+    if (titleAt) return;
+    titleAt = new Date().getTime();
+    unlockAudio();
+    startMusic();
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('start').style.display = 'block';
+  });
 
   var started = false;
   function start() {
-    if (started) return;
+    if (started || !titleAt) return;
+    if (new Date().getTime() - titleAt < 1800) return;   // れんだで タイトルを とばさないように（ボタンが 出てから）
     started = true;
     unlockAudio();
     startMusic();
