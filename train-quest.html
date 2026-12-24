@@ -27,6 +27,10 @@ html, body {
   padding: 14px 10px 10px;
 }
 rt { font-size: 18px; }
+/* 🔊（問題の わくを さわると もういちど よむ） */
+.spk { position: absolute; left: -32px; top: -10px; width: 44px; height: 44px; font-size: 44px; line-height: 1; }
+.spk .ei { display: block; }
+.nospeech .spk { display: none; }
 #again {
   display: inline-block; margin-left: 12px; font-size: 40px; vertical-align: middle;
 }
@@ -223,7 +227,7 @@ rt { font-size: 18px; }
 @media (max-width: 860px) { .lv { font-size: 21px; margin: 0 4px; padding: 10px 9px 8px; } }
 /* じっくり（しずかに あそぶ 作業台の 画面） */
 #calm { background: #efe6d2; }
-#calmMsg { margin-top: 14px; font-size: 38px; padding: 14px 28px 10px; }
+#calmMsg { position: relative; z-index: 1; margin-top: 14px; font-size: 38px; padding: 14px 28px 10px; }
 #calmWork { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .ob { position: absolute; left: 0; top: 0;
   -webkit-transition: -webkit-transform .6s ease-in-out; transition: transform .6s ease-in-out; }
@@ -257,14 +261,14 @@ rt { font-size: 18px; }
   </g>
 </svg>
 
-<div id="msg"><span id="msgText"></span></div>
+<div id="msg"><span class="spk"></span><span id="msgText"></span></div>
 <div class="panel" id="pL" style="left:22%;top:34%;"></div>
 <div class="panel" id="pM" style="left:50%;top:34%;display:none;"></div>
 <div class="panel" id="pR" style="left:78%;top:34%;"></div>
 <div id="torokko"><div class="train" id="train"></div></div>
 <div id="progress"></div>
 <div class="overlay" id="calm" style="display:none;">
-  <div class="win" id="calmMsg"></div>
+  <div class="win" id="calmMsg"><span class="spk"></span><span id="calmText"></span></div>
   <div id="calmWork"></div>
   <div id="calmTrack"></div>
 </div>
@@ -289,7 +293,7 @@ rt { font-size: 18px; }
   <div id="opBtn"><div class="win btnwin" id="startBtn"><span class="cursor">▶</span><ruby>スタート<rt>すたーと</rt></ruby></div></div>
   <div id="opRail"></div>
   <div id="opRunner"><span id="titleTrain"></span></div>
-  <div id="ver" style="position:absolute;right:1%;bottom:1%;font-size:18px;color:rgba(255,255,255,.75);">Twemoji CC BY 4.0　ver.1224</div>
+  <div id="ver" style="position:absolute;right:1%;bottom:1%;font-size:18px;color:rgba(255,255,255,.75);">Twemoji CC BY 4.0　ver.1224b</div>
 </div>
 
 <div class="overlay" id="goal" style="display:none;">
@@ -386,12 +390,14 @@ rt { font-size: 18px; }
     '2764': '<path fill="#DD2E44" d="M35.885 11.833c0-5.45-4.418-9.868-9.867-9.868-3.308 0-6.227 1.633-8.018 4.129-1.791-2.496-4.71-4.129-8.017-4.129-5.45 0-9.868 4.417-9.868 9.868 0 .772.098 1.52.266 2.241C1.751 22.587 11.216 31.568 18 34.034c6.783-2.466 16.249-11.447 17.617-19.959.17-.721.268-1.469.268-2.242z"/>',
     '2b50': '<path fill="#FFAC33" d="M27.287 34.627c-.404 0-.806-.124-1.152-.371L18 28.422l-8.135 5.834c-.693.496-1.623.496-2.312-.008-.689-.499-.979-1.385-.721-2.194l3.034-9.792-8.062-5.681c-.685-.505-.97-1.393-.708-2.203.264-.808 1.016-1.357 1.866-1.363L12.947 13l3.179-9.549c.268-.809 1.023-1.353 1.874-1.353.851 0 1.606.545 1.875 1.353L23 13l10.036.015c.853.006 1.606.556 1.867 1.363.263.81-.022 1.698-.708 2.203l-8.062 5.681 3.034 9.792c.26.809-.033 1.695-.72 2.194-.347.254-.753.379-1.16.379z"/>'
   };
-  // ここからの 4つは Twemoji ではなく、このゲームの ために かいた 絵（じっくりの 目じるしと ステージ）
+  // ここからの 5つは Twemoji ではなく、このゲームの ために かいた 絵（じっくりの 目じるしと ステージ、🔊）
   ICONS['1f331'] = '<path d="M18 34V17" stroke="#5c9a3c" stroke-width="3" fill="none"/>' +
     '<path d="M18 19C8 20 3 14 3 6c9-1 15 4 15 13z" fill="#77b255"/><path d="M18 17C18 8 24 3 33 4c0 9-6 14-15 13z" fill="#8fce62"/>';
   ICONS['1f4f6'] = '<path d="M5 20h26v14H5z" fill="#e58aa6"/><path d="M9 10h18v10H9z" fill="#f3a0b8"/><path d="M13 3h10v7H13z" fill="#fbc4d3"/>';
   ICONS['1f4a7'] = '<path d="M2 5h10v26H2z" fill="#143f8f"/><path d="M13 5h10v26H13z" fill="#4a83e0"/><path d="M24 5h10v26H24z" fill="#b4cffa"/>';
   ICONS['1f9e9'] = '<path d="M2 2h32v32H2z" fill="#d9b27c"/><path d="M18 6L31 29H5z" fill="#3a6cc8"/><circle cx="18" cy="21" r="2.5" fill="#fff"/>';
+  ICONS['1f50a'] = '<circle cx="18" cy="18" r="17" fill="#ffd400" stroke="#000" stroke-width="2"/>' +
+    '<path d="M8 14h5l7-6v20l-7-6H8z" fill="#222"/><path d="M23.500 13.500a6 6 0 0 1 0 9M26.500 10a11 11 0 0 1 0 16" stroke="#222" stroke-width="2.500" fill="none" stroke-linecap="round"/>';
   var iconSrc = {};
   function iconCode(e) {
     var c = e.charCodeAt(0);
@@ -663,7 +669,7 @@ rt { font-size: 18px; }
       src.buffer = ctx.createBuffer(1, 1, 22050);
       src.connect(ctx.destination);
       if (src.start) { src.start(0); } else { src.noteOn(0); }
-      if (ctx.resume && ctx.state === 'suspended') { ctx.resume(); }
+      if (ctx.resume && ctx.state !== 'running') { ctx.resume(); }
     } catch (e) {}
   }
   document.addEventListener('touchend', unlockAudio, false);
@@ -796,7 +802,40 @@ rt { font-size: 18px; }
     tone(1046, 0.6, 0.8, 'triangle', 0.2);
   }
 
-  // ---------- 待ち時間（読み上げはなし） ----------
+  // ---------- 読み上げ（iPad に はいっている 声を つかう。ネットは いらない） ----------
+  var synth = window.speechSynthesis;
+  var canSpeak = !!(synth && window.SpeechSynthesisUtterance);
+  var SPEAK_RATE = 1.0, SPEAK_PITCH = 1.0;   // はやさ・たかさ（1.0 が ふつう）
+  var sayTimer = 0, sayKeep = [];            // sayKeep：iOS で とちゅうで 消えないように 参照を のこす
+  if (!canSpeak) document.body.className += ' nospeech';
+  // 画面の 文から、声に わたす 文を つくる（タグと 絵文字を けす。「あかは」の「は」は「わ」に する）
+  function speechText(html) {
+    return html.replace(/<[^>]*>/g, '').replace(/[\uD800-\uDFFF\uFE0F]/g, '')
+      .replace(/は(?=\s|$)/g, 'わ').replace(/^\s+|\s+$/g, '');
+  }
+  function hush() {
+    clearTimeout(sayTimer);
+    if (canSpeak && (synth.speaking || synth.pending)) { synth.cancel(); return true; }
+    return false;
+  }
+  function say(html, delay) {
+    if (!canSpeak) return;
+    // iOS は とめた 直後に 話しかけると 無視することが あるので、すこし まつ
+    var ms = Math.max(delay || 0, hush() ? 150 : 0);
+    if (ms) sayTimer = setTimeout(function () { utter(html); }, ms); else utter(html);
+  }
+  function utter(html) {
+    try {
+      var u = new SpeechSynthesisUtterance(speechText(html));
+      u.lang = 'ja-JP'; u.rate = SPEAK_RATE; u.pitch = SPEAK_PITCH;
+      u.onend = function () { if (ctx && ctx.resume && ctx.state !== 'running') ctx.resume(); };   // 効果音が とまっていたら もどす
+      sayKeep.push(u);
+      if (sayKeep.length > 10) sayKeep.shift();
+      synth.speak(u);
+    } catch (e) {}
+  }
+
+  // ---------- 待ち時間 ----------
   function wait(ms, cb) { setTimeout(cb, ms); }
 
   // ---------- 画面 ----------
@@ -916,6 +955,7 @@ rt { font-size: 18px; }
       restartAnim(p, 'pop');
     }
     msgText.innerHTML = withIcons(kanaRuby(current.q));
+    say(current.q);
     phase = 'ask';
   }
 
@@ -926,6 +966,7 @@ rt { font-size: 18px; }
     if (panel.className.indexOf('no') >= 0) return;
     phase = 'moving';
     panel.className += ' pick';
+    hush();
     poppo();
     setTimeout(function () { gatan(); moveTo(FORK); }, 1300);
 
@@ -938,6 +979,7 @@ rt { font-size: 18px; }
         cleared++;
         drawProgress();
         msgText.innerHTML = 'せいかい！';
+        say('せいかい！', 600);
         wait(1800, function () {
           if (cleared >= TOTAL) goal(); else nextQuestion();
         });
@@ -951,6 +993,7 @@ rt { font-size: 18px; }
         panel.className += ' no';
         triedWrong = true;
         msgText.innerHTML = 'あれれ？ こっちじゃないみたい';
+        say('あれれ？ こっちじゃないみたい', 400);
         wait(1500, function () {
           moveTo(FORK, false, true);
           setTimeout(function () { moveTo(START, false, true); }, 700);
@@ -958,6 +1001,7 @@ rt { font-size: 18px; }
             setAngle(-90);
             restartAnim(PANELS[okSide], 'pulse');
             msgText.innerHTML = withIcons(kanaRuby(current.q));
+            say(current.q);
             phase = 'ask';
           }, 1500);
         });
@@ -968,6 +1012,7 @@ rt { font-size: 18px; }
   function goal() {
     phase = 'goal';
     if (LEVELS[level].calm) chime(); else { fanfare(); celebrate(); }
+    say('ゴール！ よくできました！', 1500);
     var nextLv = level + 1;
     var wasCleared = levelCleared(level);
     stars[level + ':' + stage.id] = true;
@@ -980,7 +1025,7 @@ rt { font-size: 18px; }
   // ---------- じっくり（モンテッソーリの 考え方を とりいれた ステージ） ----------
   // まちがいを ことばや 音で しからない。つむ・くらべる・はめる ようすで、じぶんで 気づけるように する
   var calmEl = document.getElementById('calm'), workEl = document.getElementById('calmWork');
-  var calmMsg = document.getElementById('calmMsg'), trackEl = document.getElementById('calmTrack');
+  var calmMsg = document.getElementById('calmMsg'), calmText = document.getElementById('calmText'), trackEl = document.getElementById('calmTrack');
   var task = null, lastPick = '';
   function chime() { tone(784, 0, 0.7, 'sine', 0.14); tone(1046, 0.22, 1, 'sine', 0.12); }
   function knock(f) { tone(f, 0.45, 0.22, 'sine', 0.2); }
@@ -1002,9 +1047,10 @@ rt { font-size: 18px; }
     workEl.innerHTML = '';
     task = CALM[stage.id](cleared);
     task.miss = 0;
-    calmMsg.innerHTML = task.q;
+    calmText.innerHTML = task.q;
     for (var i = 0; i < task.items.length; i++) addItem(task, i);
     task.layout(area());
+    say(task.q);
     phase = 'ask';
   }
   // つかえる 場所（上の もんだい文と 下の 線路の あいだ）
@@ -1255,6 +1301,7 @@ rt { font-size: 18px; }
     drawTabs(); drawStageList();
     newLevel = 0;
     document.getElementById('goal').style.display = 'none';
+    hush();
     calmEl.style.display = 'none';
     document.getElementById('stages').style.display = 'block';
     phase = 'select';
@@ -1273,6 +1320,12 @@ rt { font-size: 18px; }
   onTap(pL, function () { choose('L'); });
   onTap(pM, function () { choose('M'); });
   onTap(pR, function () { choose('R'); });
+
+  // 問題の わくを さわると もういちど よむ
+  var spks = document.querySelectorAll('.spk');
+  for (var sp = 0; sp < spks.length; sp++) spks[sp].innerHTML = icon('🔊');
+  onRelease(document.getElementById('msg'), function () { if (phase === 'ask' && current) say(current.q); });
+  onRelease(calmMsg, function () { if (phase === 'ask' && task) say(task.q); });
 
   // プレイ中の もどるボタン（新幹線が とまっている ときだけ。まちがって 押しても 確認が でる）
   var confirmEl = document.getElementById('confirm');
