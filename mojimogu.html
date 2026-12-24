@@ -55,6 +55,11 @@ rt { font-size: 22px; font-weight: normal; }
 .emoji { background: #fff8e2; }
 .emoji .ei { display: block; height: 78%; margin: 0 auto; padding: 0; position: relative; top: 11%; }
 #wsay .ei { width: 56px; height: 56px; vertical-align: middle; }
+button.spk { width: 68px; padding: 0 14px; }
+#ask button.spk, #wask button.spk { width: 48px; height: 48px; padding: 0 7px; margin: -4px 0 -4px 8px; border-width: 3px; }
+.nospeech .spk { display: none; }
+#gate { position: absolute; top: 0; left: 0; right: 0; bottom: 0; cursor: pointer; }
+#gate div { position: absolute; left: 50%; bottom: 5%; width: 420px; margin-left: -210px; background: #fff; border: 4px solid #3a2a1e; border-radius: 42px; font-size: 30px; font-weight: bold; line-height: 72px; -webkit-animation: bob 1s ease-in-out infinite; animation: bob 1s ease-in-out infinite; }
 #credit { position: absolute; right: 8px; bottom: 4px; font-size: 11px; color: #f3dcc0; pointer-events: none; }
 #quit, #toTop, #wquit { position: absolute; left: 10px; top: 14px; height: 50px; font-size: 20px; padding: 0 16px; }
 #qno, #wno { position: absolute; right: 22px; top: 24px; font-size: 22px; font-weight: bold; }
@@ -89,7 +94,8 @@ rt { font-size: 22px; font-weight: normal; }
 <body>
 <div id="opening" class="page">
   <div id="scene"></div>
-  <div id="credit">ver.1224 ／ 絵の一部: Twemoji (CC BY 4.0)</div>
+  <div id="gate"><div>がめんを タッチしてね</div></div>
+  <div id="credit">ver.1224b ／ 絵の一部: Twemoji (CC BY 4.0)</div>
   <div id="start">
     <button id="age0" class="main">3・4さい</button><button id="age1" class="main">5・6さい</button><button id="age2" class="main">しょうがくせい</button>
   </div>
@@ -108,6 +114,7 @@ rt { font-size: 22px; font-weight: normal; }
     <button id="back">もどる</button>
     <span id="count"></span>
     <button id="next" class="main">つぎへ ▶</button>
+    <button class="spk"><svg viewBox="0 0 36 36"><path fill="#3a2a1e" d="M4 13h7l9-8v26l-9-8H4z"/><path fill="none" stroke="#3a2a1e" stroke-width="3" stroke-linecap="round" d="M24 12c3 3 3 9 0 12M28 7c6 6 6 16 0 22"/></svg></button>
   </div>
 </div>
 
@@ -116,13 +123,14 @@ rt { font-size: 22px; font-weight: normal; }
   <h1 id="title"></h1>
   <div class="box"><b>どんな いみ？</b><span id="mean"></span></div>
   <div class="box"><b>こんなとき つかうよ</b><span id="use"></span></div>
+  <button class="spk"><svg viewBox="0 0 36 36"><path fill="#3a2a1e" d="M4 13h7l9-8v26l-9-8H4z"/><path fill="none" stroke="#3a2a1e" stroke-width="3" stroke-linecap="round" d="M24 12c3 3 3 9 0 12M28 7c6 6 6 16 0 22"/></svg></button>
   <button id="again">もういちど</button>
   <button id="toMenu" class="main">ほかの ことば</button>
 </div>
 
 <div id="quiz" class="page">
   <button id="quit">やめる</button><div id="qno"></div>
-  <div id="ask">この えに あう ことばは どっち？</div>
+  <div id="ask">この えに あう ことばは どっち？<button class="spk"><svg viewBox="0 0 36 36"><path fill="#3a2a1e" d="M4 13h7l9-8v26l-9-8H4z"/><path fill="none" stroke="#3a2a1e" stroke-width="3" stroke-linecap="round" d="M24 12c3 3 3 9 0 12M28 7c6 6 6 16 0 22"/></svg></button></div>
   <div id="qpics" class="pics"></div>
   <div id="choices"></div>
   <div id="say"></div>
@@ -131,7 +139,7 @@ rt { font-size: 22px; font-weight: normal; }
 
 <div id="write" class="page">
   <button id="wquit">やめる</button><div id="wno"></div>
-  <div id="wask">ゆびで なぞって みよう</div>
+  <div id="wask">ゆびで なぞって みよう<button class="spk"><svg viewBox="0 0 36 36"><path fill="#3a2a1e" d="M4 13h7l9-8v26l-9-8H4z"/><path fill="none" stroke="#3a2a1e" stroke-width="3" stroke-linecap="round" d="M24 12c3 3 3 9 0 12M28 7c6 6 6 16 0 22"/></svg></button></div>
   <div id="pad"></div>
   <div id="eater"></div>
   <div id="wsay"></div>
@@ -470,6 +478,109 @@ rt { font-size: 22px; font-weight: normal; }
   function pinpon() { tone(988, 988, 0, .3); tone(784, 784, .25, .6); }
   function oops() { tone(420, 300, 0, .25); tone(330, 240, .25, .35); }
 
+  /* ---------- オープニングの曲（このアプリ用に作った もの） ----------
+     m = メロディー [音の高さ, 長さ(8分音符いくつ分)]（0 は休み） ／ b = 低い音 ／ c = 和音 */
+  var SONG = [
+    { m: [[67, 1], [72, 1], [76, 1], [72, 1], [79, 2], [0, 2]], b: [48, 55], c: [64, 67] },
+    { m: [[77, 1], [76, 1], [74, 1], [71, 1], [74, 2], [0, 2]], b: [43, 50], c: [62, 65] },
+    { m: [[69, 1], [72, 1], [77, 1], [72, 1], [81, 2], [79, 1], [77, 1]], b: [41, 48], c: [65, 69] },
+    { m: [[76, 1], [74, 1], [72, 1], [74, 1], [76, 2], [0, 2]], b: [48, 55], c: [64, 67] },
+    { m: [[67, 1], [72, 1], [76, 1], [72, 1], [79, 2], [0, 1], [79, 1]], b: [48, 55], c: [64, 67] },
+    { m: [[81, 1], [79, 1], [77, 1], [76, 1], [74, 2], [0, 1], [79, 1]], b: [43, 50], c: [62, 65] },
+    { m: [[81, 1], [77, 1], [0, 1], [79, 1], [76, 1], [0, 1], [74, 1], [71, 1]], b: [41, 43], c: [65, 67] },
+    { m: [[72, 1], [0, 1], [72, 1], [76, 1], [84, 2], [0, 2]], b: [48, 48], c: [64, 67] }
+  ];
+  var BEAT = 0.235, bgm = null;   /* BEAT = 8分音符の長さ（秒）。小さくすると速くなる */
+  function pluck(midi, t, len, vol, type) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + len);
+    o.connect(g); g.connect(bgm.out);
+    o.start(t); o.stop(t + len + 0.02);
+  }
+  function playBar(bar, t) {
+    var i, at = t, n;
+    for (i = 0; i < bar.m.length; i++) {
+      n = bar.m[i];
+      if (n[0]) {
+        pluck(n[0], at, BEAT * n[1] + 0.25, 0.17);
+        pluck(n[0] + 12, at, BEAT * n[1] + 0.1, 0.045);
+      }
+      at += BEAT * n[1];
+    }
+    for (i = 0; i < 2; i++) { pluck(bar.b[i], t + BEAT * 4 * i, BEAT * 2, 0.13, 'triangle'); }
+    for (i = 0; i < 4; i++) {
+      pluck(bar.c[0], t + BEAT * (2 * i + 1), 0.16, 0.035, 'triangle');
+      pluck(bar.c[1], t + BEAT * (2 * i + 1), 0.16, 0.035, 'triangle');
+    }
+  }
+  function songTick() {
+    if (!bgm) { return; }
+    if (bgm.next < ac.currentTime) { bgm.next = ac.currentTime + 0.05; }
+    while (bgm.next < ac.currentTime + 0.8) {
+      playBar(SONG[bgm.bar % SONG.length], bgm.next);
+      bgm.bar++; bgm.next += BEAT * 8;
+    }
+  }
+  function startMusic() {
+    if (bgm || !ac) { return; }
+    bgm = { out: ac.createGain(), bar: 0, next: ac.currentTime + 0.15, timer: 0 };
+    bgm.out.connect(ac.destination);
+    bgm.timer = setInterval(songTick, 200);
+    songTick();
+  }
+  function stopMusic() {
+    var out;
+    if (!bgm) { return; }
+    clearInterval(bgm.timer);
+    out = bgm.out; bgm = null;
+    out.gain.setTargetAtTime(0, ac.currentTime, 0.12);
+    setTimeout(function () { out.disconnect(); }, 900);
+  }
+  /* しゃべっている間は 曲を小さくする */
+  function duck(on) { if (bgm) { bgm.out.gain.setTargetAtTime(on ? 0.3 : 1, ac.currentTime, 0.08); } }
+
+  /* ---------- 読み上げ（iPadに 入っている声を使う。ネットは いらない） ---------- */
+  var synth = window.speechSynthesis, canSpeak = !!(synth && window.SpeechSynthesisUtterance);
+  var SPEAK_RATE = 1.0, SPEAK_PITCH = 1.1;   /* はやさ・たかさ（1.0 が ふつう） */
+  var sayTimer = 0, sayKeep = [], cutAt = 0, mainSay = '';
+  if (!canSpeak) { document.body.className += ' nospeech'; }
+  /* 画面の文を 声用になおす（漢字は ふりがなで読む。「ねこは」の「は」は「わ」にする） */
+  function speechText(h) {
+    return h.replace(/<ruby>[^<]*<rt>([^<]*)<\/rt><\/ruby>/g, ' $1').replace(/<br>/g, ' ').replace(/<[^>]*>/g, '')
+      .replace(/[「」]/g, ' ').replace(/〜/g, 'ー').replace(/は(?=[\s。、]|$)/g, 'わ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+  }
+  function hush() {
+    clearTimeout(sayTimer);
+    if (canSpeak && (synth.speaking || synth.pending)) { synth.cancel(); cutAt = new Date().getTime(); }
+    duck(false);
+  }
+  function say(h, delay) {
+    var w;
+    if (!canSpeak) { return; }
+    hush();
+    /* iOSは 止めた直後に話しかけると 無視することがあるので、少し待つ */
+    w = Math.max(delay || 0, 150 - (new Date().getTime() - cutAt));
+    if (w > 0) { sayTimer = setTimeout(function () { utter(h); }, w); } else { utter(h); }
+  }
+  /* 🔊で もう一度聞ける文として 覚えてから話す */
+  function tell(h, delay) { mainSay = h; say(h, delay); }
+  function utter(h) {
+    var u;
+    try {
+      u = new SpeechSynthesisUtterance(speechText(h));
+      u.lang = 'ja-JP'; u.rate = SPEAK_RATE; u.pitch = SPEAK_PITCH;
+      u.onend = u.onerror = function () { duck(false); if (ac && ac.resume && ac.state !== 'running') { ac.resume(); } };
+      sayKeep.push(u);   /* iOSで 途中で消えないように 残しておく */
+      if (sayKeep.length > 10) { sayKeep.shift(); }
+      duck(true);
+      synth.speak(u);
+    } catch (e) {}
+  }
+
   /* ---------- ことばの一覧 ----------
      ことばを増やすときは、ここに1つ足すと メニューとクイズにも出る。
      cover = メニューの絵 ／ quiz = クイズで見せるコマ（答えの言葉が書いていないコマを選ぶ） */
@@ -480,6 +591,7 @@ rt { font-size: 22px; font-weight: normal; }
       name: r('猿', 'さる') + 'も' + r('木', 'き') + 'から' + r('落', 'お') + 'ちる',
       mean: 'とても じょうずな ひとでも、<br>ときには しっぱい することが ある。',
       use: 'りょうりが とくいな パパが、<br>めだまやきを こがしちゃった。<br>「さるも きから おちる、だね」',
+      voice: ['ぼくは きのぼりの めいじん！', 'すごーい！ すい、すい', 'つるっ！', 'めいじんでも しっぱい するんだね。 えへへ'],
       sounds: [
         null,
         function () { tone(400, 600, 0, .12); tone(500, 750, .15, .12); tone(600, 900, .3, .12); },
@@ -492,6 +604,7 @@ rt { font-size: 22px; font-weight: normal; }
       name: r('首', 'くび') + 'を' + r('長', 'なが') + 'くする',
       mean: '「まだかな、まだかな」と、<br>たのしみに まつこと。',
       use: 'えんそくの ひが たのしみで、たまらない。<br>「くびを ながくして まっているよ」',
+      voice: ['あしたは きみの おたんじょうびかい！ わーい！ くびを ながくして まってるね', 'もじの とおりだと。 えっ！ くびが のびるの？ びよーん', 'ほんとうは。 みんな まだかなあ。 はやく こないかなあ'],
       sounds: [
         null,
         function () { tone(180, 900, .35, .5); tone(900, 700, .85, .15); tone(700, 850, 1, .2); },
@@ -511,7 +624,7 @@ rt { font-size: 22px; font-weight: normal; }
     var i, items = [], it;
     for (i = 0; i < list.length; i++) {
       it = list[i];
-      items.push({ emoji: it[0], name: it[1], mean: it[2] ? '「' + it[1] + '」は 「' + it[2] + '」と よむよ' : '「' + it[1] + '」と よめたね' });
+      items.push({ emoji: it[0], name: it[1], yomi: /[\u4e00-\u9fff]/.test(it[1]) ? it[2] : it[1], mean: it[2] ? '「' + it[1] + '」は 「' + it[2] + '」と よむよ' : '「' + it[1] + '」と よめたね' });
     }
     return { kind: kind, color: color, mark: mark, items: items };
   }
@@ -529,9 +642,9 @@ rt { font-size: 22px; font-weight: normal; }
     ['🚲', '自転車', 'じてんしゃ'], ['🐮', '牛', 'うし'], ['🐴', '馬', 'うま'], ['🎵', '音楽', 'おんがく'], ['🏥', '病院', 'びょういん']]);
   /* 年齢ごとの へや。sets = 読みの問題 ／ comics = 漫画と漫画クイズ */
   var rooms = [
-    { name: '3・4さいの へや', sets: [hira], write: true, comics: [] },
-    { name: '5・6さいの へや', sets: [kata, kanji1], comics: [] },
-    { name: 'しょうがくせいの へや', sets: [kanji2], comics: wordList }
+    { name: '3・4さいの へや', yomi: '3さい、4さいの へや', sets: [hira], write: true, comics: [] },
+    { name: '5・6さいの へや', yomi: '5さい、6さいの へや', sets: [kata, kanji1], comics: [] },
+    { name: 'しょうがくせいの へや', yomi: 'しょうがくせいの へや', sets: [kanji2], comics: wordList }
   ];
   function ageButton(n) { tap(el('age' + n), function () { chime(); enterRoom(rooms[n]); }); }
   function enterRoom(room) {
@@ -543,6 +656,7 @@ rt { font-size: 22px; font-weight: normal; }
     for (i = 0; i < room.comics.length; i++) { addCard(room.comics[i], small); }
     el('go').style.display = room.comics.length ? '' : 'none';
     open('menu');
+    say(room.yomi, 700);
   }
   function addSetCard(st, small) {
     var d = document.createElement('div');
@@ -561,7 +675,8 @@ rt { font-size: 22px; font-weight: normal; }
     if (timer) { clearInterval(timer); timer = null; }
     for (i = 0; i < pages.length; i++) { el(pages[i]).style.display = pages[i] === id ? 'block' : 'none'; }
     el(id).scrollTop = 0;
-    if (id !== 'opening') { stopOpening(); }
+    hush();
+    if (id !== 'opening') { stopOpening(); stopMusic(); }
     if (id !== 'write') { stopWrite(); }
     layout();
   }
@@ -664,7 +779,8 @@ rt { font-size: 22px; font-weight: normal; }
     for (i = 0; i < 4; i++) { if (!op.popAt[i]) { op.popAt[i] = now; } }
     op.eaten = 4; op.doneAt = now;
     el('start').className = 'on';
-    chime();
+    if (!bgm) { chime(); }
+    say('なんさいか えらんでね', 500);
   }
   function tick() {
     var now = ms(), t = now - op.eatAt;
@@ -722,12 +838,15 @@ rt { font-size: 22px; font-weight: normal; }
     }
   }
   function stopOpening() { if (op.timer) { clearInterval(op.timer); op.timer = null; } }
+  var touched = false;   /* iPadは 一度さわるまで 音を出せない */
   function startOpening() {
     stopOpening();
     op.eaten = 0; op.food = 0; op.popAt = [0, 0, 0, 0]; op.doneAt = 0; op.bit = false;
-    op.eatAt = ms() + 500;
     el('start').className = '';
     open('opening');
+    el('gate').style.display = touched ? 'none' : 'block';
+    op.eatAt = ms() + (touched ? 700 : 1e9);
+    if (touched) { startMusic(); say('もじもぐ！'); }
     op.timer = setInterval(tick, 33);
   }
   /* 題名が出る前のタップ＝とばす ／ 出た後のタップ＝もう1文字 食べる */
@@ -783,6 +902,7 @@ rt { font-size: 22px; font-weight: normal; }
     aim();
     open('write');
     wr.timer = setInterval(tickWrite, 40);
+    tell(L.word + 'の、 ' + L.ch + '。 あおい まるから はじめるよ', 300);
     tickWrite();
   }
   /* いま書く線の お手本を出す */
@@ -816,6 +936,7 @@ rt { font-size: 22px; font-weight: normal; }
       wr.k++; wr.pos = 0; aim();
       tone(700, 900, 0, .12);
       el('wsay').innerHTML = 'いいね！<br>つぎは ' + (wr.k + 1);
+      say('いいね！ つぎは ' + (wr.k + 1), 200);
       return;
     }
     wr.done = true; pinpon();
@@ -880,6 +1001,7 @@ rt { font-size: 22px; font-weight: normal; }
         wr.bit = true;
         tone(300, 120, 0, .12, 'triangle'); tone(260, 200, .16, .08, 'triangle'); tone(260, 200, .3, .08, 'triangle');
         el('wsay').innerHTML = icon(L.pic) + ' ' + L.word + 'の「' + L.ch + '」<br>おいしい！';
+        say(L.word + 'の、 ' + L.ch + '。 おいしい！', 500);
         el('wbar').style.visibility = 'visible';
       }
       chew = t >= 640 && t < 1900;
@@ -928,6 +1050,7 @@ rt { font-size: 22px; font-weight: normal; }
     el('stage').innerHTML = word.panels[n]();
     el('count').innerHTML = (n + 1) + ' / ' + word.panels.length;
     if (n === word.stretchAt) { stretch(); }
+    tell(word.voice[n], n ? 700 : 300);
   }
   function showAnswer() {
     var i, box = el('thumbs');
@@ -937,6 +1060,7 @@ rt { font-size: 22px; font-weight: normal; }
     el('mean').innerHTML = word.mean;
     el('use').innerHTML = word.use;
     open('answer');
+    tell(word.name + '。 ' + word.mean + ' こんなとき つかうよ。 ' + word.use, 900);
   }
   function linkPic(node, i) { tap(node, function () { show(i); }); }
   function addCard(w, small) {
@@ -976,6 +1100,13 @@ rt { font-size: 22px; font-weight: normal; }
     el('choices').innerHTML = '';
     for (i = 0; i < 2; i++) { addChoice(i === right ? q.name : wrong, i === right, q); }
     open('quiz');
+    if (q.emoji) { tell(q.yomi + 'は どっち？', 300); }
+    else { tell('この えに あう ことばは どっち？ ' + (right ? wrong : q.name) + '。 それとも、 ' + (right ? q.name : wrong), 300); }
+  }
+  function yomiOf(name) {
+    var i;
+    for (i = 0; i < quizSet.length; i++) { if (quizSet[i].name === name) { return quizSet[i].yomi; } }
+    return name;
   }
   function addChoice(name, ok, q) {
     var b = document.createElement('button');
@@ -990,11 +1121,13 @@ rt { font-size: 22px; font-weight: normal; }
         el('say').innerHTML = '<b>せいかい！</b><br>' + q.mean;
         el('qnext').style.visibility = 'visible';
         pinpon(); flyStars();
+        say('せいかい！ ' + (q.emoji ? q.yomi : q.name + '。 ' + q.mean), 700);
       } else {
         b.className = 'choice no shake';
         el('choices').querySelector('[data-ok="1"]').className = 'choice hint';
         el('say').innerHTML = '<b>あれれ？</b><br>もういちど えを みてみよう';
         oops();
+        say(q.emoji ? 'あれれ？ それは 「' + yomiOf(name) + '」だよ。 もういちど' : 'あれれ？ もういちど えを みてみよう', 600);
       }
     });
     el('choices').appendChild(b);
@@ -1026,6 +1159,7 @@ rt { font-size: 22px; font-weight: normal; }
     for (i = 0; i < n; i++) { s += '★'; }
     el('stars').innerHTML = s;
     chime(); open('result'); flyStars();
+    say('ぜんぶ できたね！ きみは ことばの めいじん！', 900);
   }
 
   /* 指が動いたとき（スクロール）は タップにしない */
@@ -1059,6 +1193,14 @@ rt { font-size: 22px; font-weight: normal; }
   tap(el('scene'), tapScene);
   for (i = 0; i < rooms.length; i++) { ageButton(i); }
   tap(el('toTop'), function () { pop(); startOpening(); });
+  tap(el('gate'), function () { touched = true; startOpening(); });
+  var spks = document.querySelectorAll('.spk');
+  for (i = 0; i < spks.length; i++) { tap(spks[i], function () { say(mainSay); }); }
+  /* ほかのアプリに 移っている間は 音を止める */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { hush(); stopMusic(); }
+    else if (touched && el('opening').style.display === 'block') { startMusic(); }
+  }, false);
   startOpening();
 })();
 </script>
