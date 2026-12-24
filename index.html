@@ -137,16 +137,16 @@
   /* 3つの タブ */
   .mode-tabs { display: -webkit-flex; display: flex; margin: 20px 0 0; -webkit-align-items: flex-end; align-items: flex-end; } .mode-tabs > * { -webkit-flex: 1; flex: 1; min-width: 0; } .mode-tabs > * + * { margin-left: 10px; }
   .mode-tabs button { border: 4px solid #fff; border-bottom: none; border-radius: 26px 26px 0 0; padding: 12px 4px 12px;
-    font-family: var(--font-pop); font-size: 1.1rem; color: #fff; background: var(--tc); opacity: .55;
+    font-family: var(--font-pop); font-size: 1rem; color: #fff; background: var(--tc); opacity: .55;
     text-shadow: 0 2px 0 rgba(0,0,0,.15); line-height: 1.3; }
   .mode-tabs button .ic { display: block; font-size: 2rem; margin-bottom: 2px; }
   .mode-tabs button small { display: block; font-family: var(--font-body); font-size: .8rem; font-weight: bold; margin-top: 2px; }
   .mode-tabs button.on { opacity: 1; padding-top: 18px; }
-  .m-song { --tc: var(--pink); } .m-quiz { --tc: var(--mint); } .m-sym { --tc: var(--lav); }
+  .m-song { --tc: var(--pink); } .m-quiz { --tc: var(--mint); } .m-sym { --tc: var(--lav); } .m-calm { --tc: #c99a5b; }
   .mode-panel { display: none; border-radius: 0 0 28px 28px; padding: 16px 14px 20px; border: 4px solid #fff; border-top: none;
     background: var(--pc); box-shadow: 0 6px 0 var(--card-shadow); }
   .mode-panel.on { display: block; }
-  #panel-song { --pc: #ffe3ef; } #panel-quiz { --pc: #daf7ef; } #panel-sym { --pc: #ebe4ff; }
+  #panel-song { --pc: #ffe3ef; } #panel-quiz { --pc: #daf7ef; } #panel-sym { --pc: #ebe4ff; } #panel-calm { --pc: #f8eeda; }
   .panel-note { margin: 0 0 8px; line-height: 1.7; }
   .panel-note b { color: var(--pink-d); }
 
@@ -328,6 +328,49 @@
   .big-btn.sub { background: linear-gradient(180deg, #c3adff, var(--lav)); box-shadow: 0 6px 0 var(--lav-d); }
 
   /* ================================================================
+     じっくり：おとの ベルならべ（きのいろの しずかな がめん）
+     ================================================================ */
+  .calm-h { font-family: var(--font-pop); font-size: 1.25rem; color: #8a6431; margin: 18px 0 10px; text-align: left; }
+  .calm-card { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; background: #fff; border: 3px solid #ecd9b8; box-shadow: 0 5px 0 #e2caa0; border-radius: 24px;
+    padding: 12px 16px; margin: 0 0 14px; text-align: left; cursor: pointer; }
+  .calm-card:active { -webkit-transform: translateY(3px); transform: translateY(3px); box-shadow: 0 2px 0 #e2caa0; }
+  .calm-card .ic { -webkit-flex: none; flex: none; width: 1.6em; font-size: 2rem; }
+  .calm-card .body { -webkit-flex: 1; flex: 1; min-width: 0; }
+  .calm-card .t { font-family: var(--font-pop); font-size: 1.2rem; }
+  .calm-card .sub { font-size: .9rem; color: #8d7a5e; }
+  .calm-card .go { color: #c99a5b; }
+  body.calm-on .logo, body.calm-on .logo-sub { display: none; }
+  #bell .topbar button { background: #b98a4b; box-shadow: 0 4px 0 #94692f; }
+  .bell-msg { font-size: 1.15rem; line-height: 1.5; min-height: 3.2em; margin: 10px 0 4px; }
+  .bell-area { position: relative; background: #fbf4e6; border: 4px solid #fff; border-radius: 28px; box-shadow: 0 6px 0 #e2caa0; touch-action: none; }
+  .bell-ends { position: absolute; left: 14px; right: 14px; top: 8px; text-align: left; color: #8a6431; font-size: .95rem; pointer-events: none; }
+  .bell-place { position: absolute; border: 3px dashed #dcc296; border-radius: 16px; background: rgba(255,255,255,.55); }
+  .bell-place.tray { border-color: transparent; background: rgba(201,154,91,.13); }
+  .bell-place.can { border-color: #c99a5b; background: #fff; }
+  .bell-place .nm { position: absolute; left: 0; right: 0; bottom: -4px; display: none; }
+  .bell-area.ura .bell-place.slot { border-style: solid; border-color: var(--kc); background: #fff; }
+  .bell-step { position: absolute; background: #ecd9b8; border-radius: 6px 6px 0 0; }
+  .bell { position: absolute; cursor: pointer; z-index: 2; transition: left .2s, top .2s; touch-action: none; }
+  .bell svg { width: 100%; height: 100%; pointer-events: none; }
+  .bell .dome { fill: #dcd8e4; stroke: #a7a0b5; stroke-width: 2.5; }
+  .bell .base { fill: #b07a3e; stroke: #855727; stroke-width: 2; }
+  .bell.fixed .base { fill: #fff; stroke: #b9b0a0; }
+  .bell.fixed { cursor: pointer; z-index: 1; }
+  .bell.ring .dome { fill: #ffe48a; stroke: #e0b020; }
+  .bell.ring svg { animation: bellring .45s ease-out; }
+  @keyframes bellring { 0%, 100% { -webkit-transform: rotate(0); transform: rotate(0); } 25% { -webkit-transform: rotate(-7deg); transform: rotate(-7deg); } 60% { -webkit-transform: rotate(5deg); transform: rotate(5deg); } }
+  .bell.sel .base { stroke: #ff7eb3; stroke-width: 6; }
+  .bell.drag { z-index: 5; transition: none; }
+  .bell .nm { position: absolute; left: 0; right: 0; top: 22%; color: #fff; font-family: var(--font-pop); line-height: 1.05; display: none; pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+  .bell .nm small { display: block; font-size: .6em; }
+  .bell-area.ura .bell .nm { display: block; }
+  .bell-area.ura .bell .dome { fill: var(--kc); stroke: #fff; }
+  .bell-btns { margin-top: 16px; }
+  .bell-btns button { border: 3px solid #fff; border-radius: 999px; padding: 11px 18px; margin: 4px; font-size: 1.1rem; background: #fff; box-shadow: 0 4px 0 #e2caa0; }
+  .bell-btns button.main { background: #c99a5b; color: #fff; box-shadow: 0 4px 0 #94692f; }
+  .bell-btns button.dim { opacity: .5; }
+
+  /* ================================================================
      たて がめん：けんばんを はば いっぱい・せ たかく して おしやすく
      ================================================================ */
   @media (orientation: portrait) and (max-width: 820px) {
@@ -393,6 +436,7 @@
     <button data-mode="song" class="m-song"><span class="ic">🎶</span>きょくで あそぶ<small id="prog-song"></small></button>
     <button data-mode="quiz" class="m-quiz"><span class="ic">📝</span>おとあて れんしゅう<small id="prog-quiz"></small></button>
     <button data-mode="sym" class="m-sym"><span class="ic">🎼</span>きごう クイズ<small id="prog-sym"></small></button>
+    <button data-mode="calm" class="m-calm"><span class="ic">🔔</span>じっくり あそぶ<small>ベルならべ</small></button>
   </div>
 
   <div class="mode-panel" id="panel-song">
@@ -413,6 +457,10 @@
   <div class="mode-panel" id="panel-sym">
     <p class="panel-note">あかい マークの なまえや いみを こたえてね！<br><b>7もん せいかい（★2つ）で クリア</b>、つぎの レベルが ひらくよ</p>
     <div class="stage-map" id="symList"></div>
+  </div>
+  <div class="mode-panel" id="panel-calm">
+    <p class="panel-note">てんすうも じかんも ないよ。すきな ものを えらんで、<br><b>みみを すまして ゆっくり</b> あそんでね</p>
+    <div id="calmList"></div>
   </div>
 </div>
 
@@ -453,6 +501,22 @@
   <div class="choices" id="symChoices"></div>
   <div class="explain" id="symExplain"></div>
   <button class="big-btn" id="symNext" style="visibility:hidden">つぎへ ▶</button>
+</div>
+
+<!-- ===== おとの ベルならべ ===== -->
+<div class="screen" id="bell">
+  <div class="topbar">
+    <button id="bellQuit">◀ もどる</button>
+    <span id="bellTitle"></span>
+    <span style="width:5em"></span>
+  </div>
+  <div class="bell-msg" id="bellMsg"></div>
+  <div class="bell-area" id="bellArea"></div>
+  <div class="bell-btns">
+    <button id="bellPlay">🔔 じゅんばんに きく</button>
+    <button id="bellUra" class="main">🔍 うらを みる</button>
+    <button id="bellNew">🔄 はじめから</button>
+  </div>
 </div>
 
 <!-- ===== ランキング画面 ===== -->
@@ -699,7 +763,7 @@ var SONGS = [
 
 function parseScore(score) {
   var notes = []; var beat = 0;
-  for (var _i8 = 0, _a8 = score.trim().split(/\s+/); _i8 < _a8.length; _i8++) { var tok = _a8[_i8];
+  for (var _i9 = 0, _a9 = score.trim().split(/\s+/); _i9 < _a9.length; _i9++) { var tok = _a9[_i9];
     var m = tok.match(/^([A-GR][',]?)([\d.]+)$/);
     var dur = parseFloat(m[2]);
     if (m[1] !== 'R') notes.push(Object.assign({}, NOTES[m[1]], { key: m[1], beat: beat, dur: dur }));
@@ -930,7 +994,7 @@ function fxLoop() {
     fxCtx.moveTo(g.left, g.top); fxCtx.lineTo(g.left, g.bottom); fxCtx.lineTo(g.right, g.bottom); fxCtx.lineTo(g.right, g.top); fxCtx.closePath();
     fxCtx.clip();
   }
-  for (var _i9 = 0, _a9 = sparks; _i9 < _a9.length; _i9++) { var p = _a9[_i9];
+  for (var _i10 = 0, _a10 = sparks; _i10 < _a10.length; _i10++) { var p = _a10[_i10];
     p.x += p.vx; p.y += p.vy;
     p.vx *= 0.96; p.vy = p.vy * 0.96 + 0.09;   // 空気抵抗と重力で、しだれるように落ちる
     p.life -= p.decay;
@@ -1062,6 +1126,8 @@ function show(id) {
   lastScreenChange = Date.now();
   clearTimeout(quizTimer);
   if (id !== 'song') stopSong();
+  if (id !== 'bell') stopBell();
+  document.body.classList.toggle('calm-on', id === 'bell');
   document.querySelectorAll('.screen').forEach(function (el) { return el.classList.toggle('active', el.id === id); });
   if (id === 'title') renderTitle();
   if (id === 'record') renderRecord();
@@ -1179,7 +1245,7 @@ function songLoop() {
   var count = beat < 0 ? String(Math.ceil(-beat)) : '';
   if (count !== p.lastCount) { document.getElementById('countText').textContent = count; p.lastCount = count; }
 
-  for (var _i10 = 0, _a10 = p.notes; _i10 < _a10.length; _i10++) { var n = _a10[_i10];
+  for (var _i11 = 0, _a11 = p.notes; _i11 < _a11.length; _i11++) { var n = _a11[_i11];
     if (n.judged) continue;
     if (p.auto && now >= n.time) {           // おてほん：自動でひく
       playNote(n.freq, Math.min(n.dur * p.spb, 1.2) + 0.25, n.time);
@@ -1200,7 +1266,7 @@ function pressSong(key) {
   var now = audio().currentTime;
   // はんていの はばに 入っている 音符を あつめ、おした けんばんと おなじ音で いちばん近いものを えらぶ
   var target = null, near = false;
-  for (var _i11 = 0, _a11 = p.notes; _i11 < _a11.length; _i11++) { var n = _a11[_i11];
+  for (var _i12 = 0, _a12 = p.notes; _i12 < _a12.length; _i12++) { var n = _a12[_i12];
     if (n.judged) continue;
     if (n.time - now > GOOD) break;
     if (Math.abs(now - n.time) > GOOD) continue;
@@ -1694,7 +1760,7 @@ function stageCard(mode, i, title, sub, best, bestText, extra) {
 }
 
 function renderStages() {
-  var mode = MODES[data.mode] ? data.mode : 'song';
+  var mode = MODES[data.mode] || data.mode === 'calm' ? data.mode : 'song';
   document.querySelectorAll('#modeTabs button').forEach(function (b) { return b.classList.toggle('on', b.dataset.mode === mode); });
   document.querySelectorAll('.mode-panel').forEach(function (p) { return p.classList.toggle('on', p.id === 'panel-' + mode); });
   Object.keys(MODES).forEach(function (m) {
@@ -1888,6 +1954,214 @@ document.getElementById('recordQuit').addEventListener('click', function () { re
 document.getElementById('calPrev').addEventListener('click', function () { if (--calM < 0) { calM = 11; calY--; } renderRecord(); });
 document.getElementById('calNext').addEventListener('click', function () { if (++calM > 11) { calM = 0; calY++; } renderRecord(); });
 
+// ================================================================
+// じっくり：おとの ベルならべ
+//   見た目が おなじ ベルを、耳だけで くらべて ならべる（モンテッソーリの 音感ベルの 考え方）
+//   ・てんすう・じかん・花火・×は ださない。きろくにも のこさない
+//   ・「うらを みる」と いろと なまえが 見えるので、自分で たしかめて なおせる
+//   place：0〜n-1 = ならべる ばしょ、n〜 = したの おきば
+// ================================================================
+var BELL_ACTS = [
+  { kind: 'pair',  icon: '👂', title: 'ベル 3つ', sub: 'ちがいが わかりやすい おと', keys: ['C', 'G', "C'"] },
+  { kind: 'pair',  icon: '👂', title: 'ベル 5つ', sub: 'ど・れ・み・ふぁ・そ', keys: ['C', 'D', 'E', 'F', 'G'] },
+  { kind: 'pair',  icon: '👂', title: 'ベル 8つ', sub: 'ど から たかい ど まで', keys: ['C', 'D', 'E', 'F', 'G', 'A', 'B', "C'"] },
+  { kind: 'order', icon: '🔔', title: 'ベル 4つ', sub: 'ちがいが わかりやすい おと', keys: ['C', 'E', 'G', "C'"] },
+  { kind: 'order', icon: '🔔', title: 'ベル 5つ', sub: 'ど・れ・み・ふぁ・そ', keys: ['C', 'D', 'E', 'F', 'G'] },
+  { kind: 'order', icon: '🔔', title: 'ベル 8つ', sub: 'ど から たかい ど まで', keys: ['C', 'D', 'E', 'F', 'G', 'A', 'B', "C'"] }
+];
+var BELL_KIND = { pair: 'おなじ おとを さがそう', order: 'ひくい じゅんに ならべよう' };
+var BELL_HELP = {
+  pair: 'うえの ベルを ならして、おなじ おとの ベルを したに おこう',
+  order: 'ベルを ならして、ひくい おとから じゅんばんに かいだんへ おこう'
+};
+var bell = null, bellTimers = [];
+// たかい ど は ひくい ど と 見わけられるように こい いろに する
+var bellColor = function (k) { return k === "C'" ? '#c2255c' : COLORS[NOTES[k].name]; };
+var bellName = function (k) { return (k === "C'" ? '<small>たかい</small>' : '') + HIRA_NAME[NOTES[k].name]; };
+var bellHtml = function (cls, i, k) { return ("<div class=\"bell " + (cls) + "\" data-b=\"" + (i) + "\" style=\"--kc:" + (bellColor(k)) + "\"><svg viewBox=\"0 0 100 110\">\n  <rect class=\"base\" x=\"44\" y=\"58\" width=\"12\" height=\"34\"/><rect class=\"base\" x=\"18\" y=\"90\" width=\"64\" height=\"16\" rx=\"6\"/>\n  <path class=\"dome\" d=\"M6 64 C6 26 24 8 50 8 C76 8 94 26 94 64 Z\"/></svg><div class=\"nm\">" + (bellName(k)) + "</div></div>"); };
+
+function playBell(freq) {                   // やわらかく のびる ベルの 音
+  var c = audio(), t = c.currentTime + .005, out = c.createGain();
+  out.gain.value = .3; out.connect(c.destination);
+  [[1, 1, 2.2], [2, .4, 1.4], [3, .12, .7], [4.2, .05, .3]].forEach(function (_d8) { var mul = _d8[0], vol = _d8[1], dur = _d8[2];
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.value = freq * mul;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + .008);
+    g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .02);
+  });
+}
+function ringBell(b) {
+  playBell(NOTES[b.key].freq);
+  b.el.classList.remove('ring'); void b.el.offsetWidth;
+  b.el.classList.add('ring');
+  clearTimeout(b.timer);
+  b.timer = setTimeout(function () { return b.el.classList.remove('ring'); }, 450);
+}
+function stopBell() { bellTimers.forEach(clearTimeout); bellTimers = []; if (bell) dropBell(false); }
+function setBellMsg(text) { document.getElementById('bellMsg').textContent = text; }
+
+function renderCalm() {
+  var box = document.getElementById('calmList');
+  box.innerHTML = Object.keys(BELL_KIND).map(function (kind) { return ("<div class=\"calm-h\">" + (BELL_KIND[kind]) + "</div>") +
+    BELL_ACTS.map(function (a, i) { return a.kind !== kind ? '' : ("<div class=\"calm-card\" data-calm=\"" + (i) + "\"><div class=\"ic\">" + (a.icon) + "</div>\n      <div class=\"body\"><div class=\"t\">" + (a.title) + "</div><div class=\"sub\">" + (a.sub) + "</div></div><span class=\"go\">▶</span></div>"); }).join(''); }).join('');
+  box.querySelectorAll('[data-calm]').forEach(function (c) { return c.addEventListener('click', function () { return startBell(+c.dataset.calm); }); });
+}
+
+function startBell(idx) {
+  stopBell();
+  var act = BELL_ACTS[idx], n = act.keys.length, pair = act.kind === 'pair';
+  // うごかす ベル：なかまさがしは ぜんぶ、じゅんばんは いちばん ひくい ベルを はじめから おいておく
+  var move = pair ? act.keys.slice() : act.keys.slice(1);
+  var mixed = shuffle(move.slice());
+  while (mixed.join() === move.join()) mixed = shuffle(move.slice());
+  var all = act.keys.map(function (k, i) { return ({ key: k, fixed: true, ref: true, place: i }); }).slice(0, pair ? n : 1)
+    .concat(mixed.map(function (k, i) { return ({ key: k, fixed: false, ref: false, place: n + i }); }));
+  bell = { idx: idx, act: act, n: n, pair: pair, m: mixed.length, bells: all, sel: null, drag: null, ura: false, done: false };
+  var area = document.getElementById('bellArea');
+  area.className = 'bell-area';
+  area.dataset.noruby = '';
+  area.innerHTML = (pair ? '' : '<div class="bell-ends">ひくい おと → たかい おと</div>' + act.keys.map(function () { return '<div class="bell-step"></div>'; }).join('')) +
+    act.keys.map(function (k, i) { return ("<div class=\"bell-place slot\" data-p=\"" + (i) + "\" style=\"--kc:" + (bellColor(k)) + "\"></div>"); }).join('') +
+    mixed.map(function (k, i) { return ("<div class=\"bell-place tray\" data-p=\"" + (n + i) + "\"></div>"); }).join('') +
+    all.map(function (b, i) { return bellHtml(b.fixed ? 'fixed' : '', i, b.key); }).join('');
+  bell.places = area.querySelectorAll('.bell-place');
+  bell.steps = area.querySelectorAll('.bell-step');
+  area.querySelectorAll('.bell').forEach(function (el, i) { all[i].el = el; bindBell(all[i]); });
+  bell.places.forEach(function (el, p) {
+    var tap = function (e) { e.preventDefault(); if (bell.sel && !bell.drag) moveBell(bell.sel, p); };
+    el.addEventListener('touchstart', tap); el.addEventListener('mousedown', tap);
+  });
+  document.getElementById('bellTitle').textContent = BELL_KIND[act.kind];
+  setBellMsg(BELL_HELP[act.kind]);
+  show('bell');
+  layoutBell(); updateBell();
+}
+
+// がめんの 大きさに あわせて ベルと ばしょを ならべる
+function layoutBell() {
+  if (!bell) return;
+  var area = document.getElementById('bellArea'), W = area.clientWidth;
+  if (!W) return;
+  var n = bell.n, cw = Math.min((W - 16) / n, 150), room = Math.max(innerHeight - 270, 230);
+  var s = Math.floor(Math.min(cw - 6, 120, room / (bell.pair ? 3.65 : 3.3))), bh = Math.round(s * 1.1);
+  var rise = bell.pair ? 0 : Math.round(s * .75), top = bell.pair ? 12 : 34;
+  var slotY = bell.pair ? top + bh + 8 : top + rise;   // いちばん ひくい だんの たかさ
+  var floor = slotY + bh + (bell.pair ? 0 : 10), trayY = floor + Math.round(s * .22);
+  var x0 = (W - cw * n) / 2, t0 = (W - cw * bell.m) / 2;
+  bell.size = s; bell.bh = bh; bell.pos = [];
+  for (var i = 0; i < n; i++) bell.pos.push({ x: x0 + cw * i + (cw - s) / 2, y: slotY - rise * i / (n - 1) });
+  for (var j = 0; j < bell.m; j++) bell.pos.push({ x: t0 + cw * j + (cw - s) / 2, y: trayY });
+  bell.refY = top;
+  area.style.height = (trayY + bh + 20) + 'px';
+  bell.places.forEach(function (el, p) { return boxAt(el, bell.pos[p].x, bell.pos[p].y, s, bh); });
+  bell.steps.forEach(function (el, i) { return boxAt(el, x0 + cw * i, bell.pos[i].y + bh, cw, floor - bell.pos[i].y - bh); });
+  bell.bells.forEach(function (b) { b.el.style.fontSize = Math.round(s * .24) + 'px'; });
+  putBells();
+}
+function boxAt(el, x, y, w, h) {
+  el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px';
+}
+function putBells() {
+  bell.bells.forEach(function (b) {
+    if (bell.drag && bell.drag.b === b) return;
+    var p = bell.pos[b.place];
+    boxAt(b.el, p.x, b.ref && bell.pair ? bell.refY : p.y, bell.size, bell.bh);
+  });
+}
+addEventListener('resize', function () { return setTimeout(layoutBell, 50); });
+addEventListener('orientationchange', function () { return setTimeout(layoutBell, 300); });
+
+// さわると なる → そのまま うごかして おく。または、さわって えらんでから ばしょを さわる
+function bindBell(b) {
+  b.el.addEventListener('touchstart', function (e) { e.preventDefault(); var t = e.changedTouches[0]; grabBell(b, t.clientX, t.clientY); });
+  b.el.addEventListener('touchmove', function (e) { e.preventDefault(); var t = e.targetTouches[0]; if (t && bell.drag && bell.drag.b === b) dragBell(t.clientX, t.clientY); });
+  b.el.addEventListener('touchend', function (e) { e.preventDefault(); if (bell.drag && bell.drag.b === b) dropBell(true); });
+  b.el.addEventListener('touchcancel', function () { if (bell.drag && bell.drag.b === b) dropBell(false); });
+  b.el.addEventListener('mousedown', function (e) { e.preventDefault(); grabBell(b, e.clientX, e.clientY); });
+}
+document.addEventListener('mousemove', function (e) { if (bell && bell.drag) dragBell(e.clientX, e.clientY); });
+document.addEventListener('mouseup', function () { if (bell && bell.drag) dropBell(true); });
+
+function grabBell(b, x, y) {
+  bellTimers.forEach(clearTimeout); bellTimers = [];
+  ringBell(b);
+  if (b.fixed || bell.drag) return;
+  bell.sel = b;
+  var p = bell.pos[b.place];
+  bell.drag = { b: b, x: x, y: y, ox: p.x, oy: p.y, nx: p.x, ny: p.y, moved: false };
+  updateBell();
+}
+function dragBell(x, y) {
+  var d = bell.drag;
+  if (!d.moved && Math.abs(x - d.x) + Math.abs(y - d.y) < 12) return;
+  if (!d.moved) { d.moved = true; d.b.el.classList.add('drag'); setUra(false); }
+  d.nx = d.ox + x - d.x; d.ny = d.oy + y - d.y;
+  d.b.el.style.left = d.nx + 'px'; d.b.el.style.top = d.ny + 'px';
+}
+function dropBell(ok) {
+  var d = bell.drag;
+  if (!d) return;
+  bell.drag = null;
+  d.b.el.classList.remove('drag');
+  if (!d.moved) return;
+  var best = -1, near = bell.size * .8;
+  bell.pos.forEach(function (p, i) {
+    var dist = Math.sqrt(Math.pow(p.x - d.nx, 2) + Math.pow(p.y - d.ny, 2));
+    if (dist < near) { near = dist; best = i; }
+  });
+  if (ok && best >= 0) moveBell(d.b, best); else putBells();
+}
+// もう ベルが ある ばしょに おいたら、いれかえる
+function moveBell(b, place) {
+  var other = bell.bells.find(function (o) { return o !== b && !(o.ref && bell.pair) && o.place === place; });
+  if (!(other && other.fixed)) {
+    if (other) other.place = b.place;
+    b.place = place;
+    bell.done = false;
+    setUra(false);
+    setBellMsg(allPlaced() ? 'ぜんぶ おけたね。じゅんばんに きいて、うらを みて たしかめよう' : BELL_HELP[bell.act.kind]);
+  }
+  bell.sel = null;
+  putBells(); updateBell();
+}
+var allPlaced = function () { return bell.bells.every(function (b) { return b.place < bell.n; }); };
+function updateBell() {
+  bell.bells.forEach(function (b) { return b.el.classList.toggle('sel', b === bell.sel); });
+  bell.places.forEach(function (el, p) { return el.classList.toggle('can', !!bell.sel && p < bell.n && !bell.bells.some(function (b) { return !(b.ref && bell.pair) && b.place === p; })); });
+  document.getElementById('bellUra').classList.toggle('dim', !allPlaced());
+}
+function setUra(on) {
+  bell.ura = on;
+  document.getElementById('bellArea').classList.toggle('ura', on);
+  document.getElementById('bellUra').textContent = on ? '🔍 おもてに もどす' : '🔍 うらを みる';
+}
+// ひだりから じゅんばんに ならす（なかまさがしは うえ・した の じゅん）
+function playBellRow() {
+  bellTimers.forEach(clearTimeout); bellTimers = [];
+  var row = bell.bells.filter(function (b) { return b.place < bell.n; })
+    .sort(function (a, b) { return a.place - b.place || (a.ref ? 0 : 1) - (b.ref ? 0 : 1); });
+  row.forEach(function (b, i) { return bellTimers.push(setTimeout(function () { return ringBell(b); }, i * 650)); });
+}
+document.getElementById('bellPlay').addEventListener('click', playBellRow);
+document.getElementById('bellNew').addEventListener('click', function () { return startBell(bell.idx); });
+document.getElementById('bellQuit').addEventListener('click', function () { return show('title'); });
+document.getElementById('bellUra').addEventListener('click', function () {
+  if (!allPlaced()) { setBellMsg('ベルを ぜんぶ おいたら、うらを みられるよ'); return; }
+  bell.sel = null; updateBell();
+  setUra(!bell.ura);
+  if (!bell.ura) { setBellMsg(BELL_HELP[bell.act.kind]); return; }
+  if (bell.bells.every(function (b) { return b.key === bell.act.keys[b.place]; })) {
+    bell.done = true;
+    setBellMsg('いろが ぜんぶ そろったね。すきなだけ ならして あそんでね');
+    playBellRow();
+  } else {
+    setBellMsg('ベルと わくの いろを みくらべてみよう。ちがったら おきなおせるよ');
+  }
+});
+renderCalm();
+
 document.getElementById('colorBtn').addEventListener('click', function () { data.color = !data.color; store.save(data); renderTitle(); });
 document.getElementById('symQuit').addEventListener('click', function () { return show('title'); });
 document.getElementById('symNext').addEventListener('click', nextSym);
@@ -1950,7 +2224,7 @@ function addRuby(root) {
 }
 addRuby(document.body);
 new MutationObserver(function (muts) {
-  for (var _i12 = 0, _a12 = muts; _i12 < _a12.length; _i12++) { var m = _a12[_i12];
+  for (var _i13 = 0, _a13 = muts; _i13 < _a13.length; _i13++) { var m = _a13[_i13];
     if (m.type === 'characterData') { if (m.target.parentNode) addRuby(m.target.parentNode); }
     else m.addedNodes.forEach(function (n) { if (n.nodeType === 1 || n.nodeType === 3) addRuby(n.nodeType === 3 ? n.parentNode || document.body : n); });
   }
@@ -1973,6 +2247,7 @@ root.breakState = Object.assign({ playedMs: 0, lastSeen: 0, restUntil: 0 }, root
 })();
 
 function inGame() {
+  if (bell && !bell.done && document.getElementById('bell').classList.contains('active')) return true;
   return ['song', 'quiz', 'symq'].some(function (id) { return document.getElementById(id).classList.contains('active'); });
 }
 function startBreak() {
