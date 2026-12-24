@@ -220,6 +220,28 @@ rt { font-size: 18px; }
 }
 #cfText { margin-top: 26%; margin-bottom: 30px; font-size: 40px; padding: 18px 30px 12px; }
 #confirm .btnwin { margin: 0 14px; font-size: 44px; }
+@media (max-width: 860px) { .lv { font-size: 21px; margin: 0 4px; padding: 10px 9px 8px; } }
+/* じっくり（しずかに あそぶ 作業台の 画面） */
+#calm { background: #efe6d2; }
+#calmMsg { margin-top: 14px; font-size: 38px; padding: 14px 28px 10px; }
+#calmWork { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.ob { position: absolute; left: 0; top: 0;
+  -webkit-transition: -webkit-transform .6s ease-in-out; transition: transform .6s ease-in-out; }
+.ob:after { content: ""; position: absolute; left: -12px; top: -12px; right: -12px; bottom: -12px; }
+.ob .ib { width: 100%; height: 100%; }
+.ob svg { display: block; width: 100%; height: 100%; }
+.cube { box-sizing: border-box; background: #f3a0b8; border: 3px solid #c9708c; border-radius: 6px; }
+.tab { box-sizing: border-box; border: 5px solid #fff; border-radius: 10px; box-shadow: 0 0 0 2px #b8a888; }
+.plate { position: absolute; background: #b98a55; border-radius: 6px; }
+.frame { position: absolute; background: #d9b27c; border: 5px solid #b98a55; border-radius: 14px; box-sizing: border-box; }
+#calmTrack { position: absolute; left: 60px; right: 250px; bottom: 26px; height: 70px; }
+#calmTrack .ln { position: absolute; left: 0; right: 0; bottom: 8px; height: 6px; background: #8a7a5c; border-radius: 3px; }
+#calmTrack .stn { position: absolute; bottom: 0; width: 22px; height: 22px; margin-left: -11px; box-sizing: border-box;
+  border-radius: 11px; background: #fff; border: 4px solid #8a7a5c; }
+#calmTrack .stn.on { background: #ffd400; }
+#calmTrain { position: absolute; left: 0; bottom: 24px; width: 100px; height: 33px; margin-left: -50px;
+  -webkit-transition: left 1.2s ease-in-out; transition: left 1.2s ease-in-out; }
+#calmTrain svg { display: block; width: 100px; height: 33px; }
 #goal .big { margin-top: 3%; }
 #goal .icons { margin: 16px 0 24px; }
 </style>
@@ -241,6 +263,11 @@ rt { font-size: 18px; }
 <div class="panel" id="pR" style="left:78%;top:34%;"></div>
 <div id="torokko"><div class="train" id="train"></div></div>
 <div id="progress"></div>
+<div class="overlay" id="calm" style="display:none;">
+  <div class="win" id="calmMsg"></div>
+  <div id="calmWork"></div>
+  <div id="calmTrack"></div>
+</div>
 <div class="win" id="backBtn">🏠 もどる</div>
 
 <div id="confirm" style="display:none;">
@@ -262,7 +289,7 @@ rt { font-size: 18px; }
   <div id="opBtn"><div class="win btnwin" id="startBtn"><span class="cursor">▶</span><ruby>スタート<rt>すたーと</rt></ruby></div></div>
   <div id="opRail"></div>
   <div id="opRunner"><span id="titleTrain"></span></div>
-  <div id="ver" style="position:absolute;right:1%;bottom:1%;font-size:18px;color:rgba(255,255,255,.75);">Twemoji CC BY 4.0　ver.1223d</div>
+  <div id="ver" style="position:absolute;right:1%;bottom:1%;font-size:18px;color:rgba(255,255,255,.75);">Twemoji CC BY 4.0　ver.1224</div>
 </div>
 
 <div class="overlay" id="goal" style="display:none;">
@@ -359,6 +386,12 @@ rt { font-size: 18px; }
     '2764': '<path fill="#DD2E44" d="M35.885 11.833c0-5.45-4.418-9.868-9.867-9.868-3.308 0-6.227 1.633-8.018 4.129-1.791-2.496-4.71-4.129-8.017-4.129-5.45 0-9.868 4.417-9.868 9.868 0 .772.098 1.52.266 2.241C1.751 22.587 11.216 31.568 18 34.034c6.783-2.466 16.249-11.447 17.617-19.959.17-.721.268-1.469.268-2.242z"/>',
     '2b50': '<path fill="#FFAC33" d="M27.287 34.627c-.404 0-.806-.124-1.152-.371L18 28.422l-8.135 5.834c-.693.496-1.623.496-2.312-.008-.689-.499-.979-1.385-.721-2.194l3.034-9.792-8.062-5.681c-.685-.505-.97-1.393-.708-2.203.264-.808 1.016-1.357 1.866-1.363L12.947 13l3.179-9.549c.268-.809 1.023-1.353 1.874-1.353.851 0 1.606.545 1.875 1.353L23 13l10.036.015c.853.006 1.606.556 1.867 1.363.263.81-.022 1.698-.708 2.203l-8.062 5.681 3.034 9.792c.26.809-.033 1.695-.72 2.194-.347.254-.753.379-1.16.379z"/>'
   };
+  // ここからの 4つは Twemoji ではなく、このゲームの ために かいた 絵（じっくりの 目じるしと ステージ）
+  ICONS['1f331'] = '<path d="M18 34V17" stroke="#5c9a3c" stroke-width="3" fill="none"/>' +
+    '<path d="M18 19C8 20 3 14 3 6c9-1 15 4 15 13z" fill="#77b255"/><path d="M18 17C18 8 24 3 33 4c0 9-6 14-15 13z" fill="#8fce62"/>';
+  ICONS['1f4f6'] = '<path d="M5 20h26v14H5z" fill="#e58aa6"/><path d="M9 10h18v10H9z" fill="#f3a0b8"/><path d="M13 3h10v7H13z" fill="#fbc4d3"/>';
+  ICONS['1f4a7'] = '<path d="M2 5h10v26H2z" fill="#143f8f"/><path d="M13 5h10v26H13z" fill="#4a83e0"/><path d="M24 5h10v26H24z" fill="#b4cffa"/>';
+  ICONS['1f9e9'] = '<path d="M2 2h32v32H2z" fill="#d9b27c"/><path d="M18 6L31 29H5z" fill="#3a6cc8"/><circle cx="18" cy="21" r="2.5" fill="#fff"/>';
   var iconSrc = {};
   function iconCode(e) {
     var c = e.charCodeAt(0);
@@ -565,6 +598,10 @@ rt { font-size: 18px; }
     { n: 3, name: 'むずかしい', mark: '⭐⭐⭐', stages: [
       { id: 'shiritori', name: 'しりとり', icon: '🔄' }, { id: 'odd', name: 'なかまはずれ', icon: '❓' },
       { id: 'shadow', name: 'かげ', icon: '👤' }, { id: 'all', name: 'ぜんぶ', icon: '🎲' }
+    ] },
+    { calm: true, name: 'じっくり', mark: '🌱', stages: [
+      { id: 'order', name: 'じゅんばん', icon: '📶' }, { id: 'shade', name: 'いろの こさ', icon: '💧' },
+      { id: 'fit', name: 'かたちはめ', icon: '🧩' }
     ] }
   ];
   var MAXLV = LEVELS.length - 1;
@@ -857,6 +894,8 @@ rt { font-size: 18px; }
   function newGame(lv, st) {
     level = lv; stage = st;
     cleared = 0;
+    calmEl.style.display = LEVELS[lv].calm ? 'block' : 'none';
+    if (LEVELS[lv].calm) { startCalm(); return; }
     queue = makeQuestions(lv, st.id);
     setForks(LEVELS[lv].n);
     sides = LEVELS[lv].n === 3 ? ['L', 'M', 'R'] : ['L', 'R'];
@@ -928,7 +967,7 @@ rt { font-size: 18px; }
 
   function goal() {
     phase = 'goal';
-    fanfare(); celebrate();
+    if (LEVELS[level].calm) chime(); else { fanfare(); celebrate(); }
     var nextLv = level + 1;
     var wasCleared = levelCleared(level);
     stars[level + ':' + stage.id] = true;
@@ -937,6 +976,225 @@ rt { font-size: 18px; }
     document.getElementById('goalIcons').innerHTML = withIcons(stage.icon + '🏁🎉⭐');
     document.getElementById('goal').style.display = 'block';
   }
+
+  // ---------- じっくり（モンテッソーリの 考え方を とりいれた ステージ） ----------
+  // まちがいを ことばや 音で しからない。つむ・くらべる・はめる ようすで、じぶんで 気づけるように する
+  var calmEl = document.getElementById('calm'), workEl = document.getElementById('calmWork');
+  var calmMsg = document.getElementById('calmMsg'), trackEl = document.getElementById('calmTrack');
+  var task = null, lastPick = '';
+  function chime() { tone(784, 0, 0.7, 'sine', 0.14); tone(1046, 0.22, 1, 'sine', 0.12); }
+  function knock(f) { tone(f, 0.45, 0.22, 'sine', 0.2); }
+
+  function startCalm() {
+    var h = '<div class="ln"></div>';
+    for (var i = 0; i <= TOTAL; i++) h += '<div class="stn" style="left:' + (i * 100 / TOTAL) + '%"></div>';
+    trackEl.innerHTML = h + '<div id="calmTrain">' + TRAIN_SVG + '</div>';
+    lastPick = '';
+    drawTrack();
+    nextCalm();
+  }
+  function drawTrack() {
+    var st = trackEl.querySelectorAll('.stn');
+    for (var i = 0; i < st.length; i++) st[i].className = 'stn' + (i <= cleared ? ' on' : '');
+    document.getElementById('calmTrain').style.left = (cleared * 100 / TOTAL) + '%';
+  }
+  function nextCalm() {
+    workEl.innerHTML = '';
+    task = CALM[stage.id](cleared);
+    task.miss = 0;
+    calmMsg.innerHTML = task.q;
+    for (var i = 0; i < task.items.length; i++) addItem(task, i);
+    task.layout(area());
+    phase = 'ask';
+  }
+  // つかえる 場所（上の もんだい文と 下の 線路の あいだ）
+  function area() {
+    var W = window.innerWidth, H = window.innerHeight;
+    var top = calmMsg.offsetTop + calmMsg.offsetHeight + 22, bottom = H - 125;
+    return { W: W, wide: W > H, top: top, bottom: bottom, h: bottom - top };
+  }
+  function relayout() { if (task) task.layout(area()); }
+  window.addEventListener('resize', function () {
+    if (task && calmEl.style.display !== 'none') relayout();
+  }, false);
+
+  function addItem(t, i) {
+    var it = t.items[i], el = document.createElement('div');
+    el.className = 'ob';
+    el.innerHTML = '<div class="ib' + (it.cls ? ' ' + it.cls : '') + '"' + (it.css ? ' style="' + it.css + '"' : '') + '>' +
+      (it.html || '') + '</div>';
+    it.el = el; it.inner = el.firstChild;
+    workEl.appendChild(el);
+    onTap(el, function () { if (phase === 'ask' && task === t) t.tap(it); });
+  }
+  function addPart(cls, html) {
+    var el = document.createElement('div');
+    el.className = cls; el.innerHTML = html || '';
+    workEl.appendChild(el);
+    return el;
+  }
+  function put(it, w, h, cx, cy) {
+    var tr = 'translate3d(' + Math.round(cx - w / 2) + 'px,' + Math.round(cy - h / 2) + 'px,0)';
+    it.el.style.width = Math.round(w) + 'px'; it.el.style.height = Math.round(h) + 'px';
+    it.el.style.webkitTransform = tr; it.el.style.transform = tr;
+  }
+  function box(el, x, y, w, h) {
+    el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px';
+    el.style.width = Math.round(w) + 'px'; el.style.height = Math.round(h) + 'px';
+  }
+  function solved() {
+    phase = 'moving';
+    setTimeout(chime, 500);
+    setTimeout(function () { cleared++; drawTrack(); }, 1700);
+    setTimeout(function () { if (cleared >= TOTAL) goal(); else nextCalm(); }, 3100);
+  }
+  // ためしに おいてみる → ゆれる → もとの 場所へ もどる
+  function tryAndReturn(it, right) {
+    phase = 'moving';
+    task.trying = it;
+    relayout();
+    it.el.style.zIndex = 5;
+    setTimeout(function () { restartAnim(it.inner, 'shake'); tone(300, 0, 0.25, 'sine', 0.12); }, 700);
+    setTimeout(function () { task.trying = null; task.close = true; relayout(); }, 1400);
+    setTimeout(function () {
+      it.el.style.zIndex = '';
+      if (++task.miss >= 2) restartAnim(right.inner, 'pulse');   // 2かい まよったら、そっと おしえる
+      phase = 'ask';
+    }, 2050);
+  }
+
+  var SIZES = { 3: [1, .7, .42], 4: [1, .78, .56, .35], 5: [1, .82, .64, .46, .3] };
+  function svgShape(name, fill, stroke) {
+    return '<svg viewBox="0 0 100 100"><g fill="' + fill + '" stroke="' + stroke + '" stroke-width="3" stroke-linejoin="round">' +
+      FIT[name] + '</g>';
+  }
+  var FIT = {
+    maru: '<circle cx="50" cy="50" r="46"/>',
+    daen: '<ellipse cx="50" cy="50" rx="46" ry="29"/>',
+    seihou: '<path d="M9 9H91V91H9z"/>',
+    nagashikaku: '<path d="M4 24H96V76H4z"/>',
+    hishi: '<path d="M50 4L86 50L50 96L14 50z"/>',
+    sankaku: '<path d="M50 8L96 90H4z"/>',
+    gokaku: '<path d="M50 4L96 38L78 92H22L4 38z"/>',
+    rokkaku: '<path d="M27 10H73L96 50L73 90H27L4 50z"/>',
+    hoshi: '<path d="M50 4L62 37L97 38L69 59L79 93L50 73L21 93L31 59L3 38L38 37z"/>',
+    heart: '<path d="M50 92C10 62 4 44 4 32C4 8 38 2 50 28C62 2 96 8 96 32C96 44 90 62 50 92z"/>'
+  };
+  var FIT_EASY = ['maru', 'seihou', 'sankaku', 'hoshi', 'heart', 'nagashikaku'];
+  var FIT_NEAR = [['maru', 'daen', 'rokkaku'], ['seihou', 'nagashikaku', 'hishi'], ['sankaku', 'gokaku', 'hishi'], ['gokaku', 'rokkaku', 'maru']];
+
+  var CALM = {
+    // おおきい じゅんに つむ（色と 形は ぜんぶ おなじ）
+    order: function (k) {
+      var n = [3, 3, 4, 4, 5][k], r = SIZES[n], sum = 0, i;
+      var plate = addPart('plate'), items = [], slots = [];
+      for (i = 0; i < n; i++) { items.push({ i: i, cls: 'cube' }); slots.push(i); sum += r[i]; }
+      do { shuffle(slots); } while (slots[0] === 0);
+      var t = { q: 'おおきい じゅんに つんでね', items: items, next: 0 };
+      t.layout = function (a) {
+        var gap = 26, tx, ty, x, by = a.bottom - 14, U, w, j;
+        if (a.wide) {
+          w = a.W * .6;
+          U = Math.min(190, (a.h - 20) / sum, (w - gap * (n - 1)) / sum);
+          tx = a.W * .19; ty = by; x = a.W * .37 + (w - U * sum - gap * (n - 1)) / 2;
+        } else {
+          w = a.W * .92;
+          U = Math.min(170, (a.h - 60) / (sum + 1), (w - gap * (n - 1)) / sum);
+          tx = a.W / 2; ty = by - U - 46; x = (a.W - U * sum - gap * (n - 1)) / 2;
+        }
+        box(plate, tx - U * .65, ty, U * 1.3, 12);
+        for (j = 0; j < n; j++) {                    // おきば（まだ つんでいない）
+          var it = items[slots[j]], s = U * r[it.i];
+          it.home = x + s / 2; x += s + gap;
+          it.s = s;
+        }
+        var y = ty;
+        for (j = 0; j < t.next; j++) { put(items[j], items[j].s, items[j].s, tx, y - items[j].s / 2); y -= items[j].s; }
+        for (j = t.next; j < n; j++) {
+          if (items[j] === t.trying) put(items[j], items[j].s, items[j].s, tx, y - items[j].s / 2);
+          else put(items[j], items[j].s, items[j].s, items[j].home, by - items[j].s / 2);
+        }
+      };
+      t.tap = function (it) {
+        if (it.i < t.next) return;
+        if (it.i !== t.next) { tryAndReturn(it, items[t.next]); return; }
+        removeClass(it.inner, 'pulse');
+        t.next++; t.miss = 0;
+        knock(330 + it.i * 70);
+        relayout();
+        if (t.next === n) solved();
+      };
+      return t;
+    },
+    // おなじ 色の こい・うすい（まよったら くっついて くらべやすく なる）
+    shade: function (k) {
+      var n = [3, 3, 3, 4, 4][k], L = n === 3 ? [27, 52, 78] : [24, 42, 62, 82], items = [], i, hue;
+      do { hue = pick(['215,75%', '355,70%', '130,50%', '275,55%', '330,70%']); } while (hue === lastPick);
+      lastPick = hue;
+      for (i = 0; i < n; i++) items.push({ i: i, cls: 'tab', css: 'background:hsl(' + hue + ',' + L[i] + '%)' });
+      var line = shuffle(items.slice()), dark = Math.random() < .5, right = items[dark ? 0 : n - 1];
+      var t = { q: 'いちばん ' + (dark ? 'こい' : 'うすい') + 'のは どれ？', items: items };
+      t.layout = function (a) {
+        var gap = t.close || t.done ? 0 : 34, w = Math.min(190, (a.W * .9 - 34 * (n - 1)) / n), h = Math.min(w * 1.35, a.h * .7);
+        var x = (a.W - w * n - gap * (n - 1)) / 2, cy = a.top + a.h / 2;
+        for (var j = 0; j < n; j++) put(line[j], w, h, x + w / 2 + j * (w + gap), cy - (line[j] === t.trying ? 24 : 0));
+      };
+      t.tap = function (it) {
+        if (it !== right) { tryAndReturn(it, right); return; }
+        removeClass(it.inner, 'pulse');
+        t.done = true;                 // こい じゅんに ならんで、こたえが 目で わかる
+        line = items.slice();
+        if (!dark) line.reverse();
+        knock(440);
+        relayout();
+        solved();
+      };
+      return t;
+    },
+    // あなに ぴったりの かたちを はめる
+    fit: function (k) {
+      var set, i;
+      do { set = k < 3 ? pickN(FIT_EASY, 3) : shuffle(pick(FIT_NEAR).slice()); } while (set[0] === lastPick);
+      var name = lastPick = set[0], items = [], right;
+      var frame = addPart('frame', svgShape(name, '#7a5a30', '#5f4522') + '</svg>');
+      frame.firstChild.style.position = 'absolute';
+      for (i = 0; i < set.length; i++) {
+        items.push({ name: set[i], html: svgShape(set[i], '#3a6cc8', '#23498f') + '<circle cx="50" cy="52" r="7" fill="#fff" stroke="#23498f" stroke-width="2"/></svg>' });
+      }
+      right = items[0];
+      var line = shuffle(items.slice());
+      var t = { q: 'ぴったり はまるのは どれ？', items: items };
+      t.layout = function (a) {
+        var P, fx, fy, x, y, gap = 34;
+        if (a.wide) {
+          P = Math.min(190, a.h * .9 / 1.5, (a.W * .56 - gap * 2) / 3);
+          fx = a.W * .2; fy = y = a.top + a.h / 2;
+          x = a.W * .39 + (a.W * .58 - P * 3 - gap * 2) / 2;
+        } else {
+          P = Math.min(190, (a.h - 50) / 2.5, (a.W * .92 - gap * 2) / 3);
+          fx = a.W / 2; fy = a.top + P * .75; y = a.bottom - P / 2 - 10;
+          x = (a.W - P * 3 - gap * 2) / 2;
+        }
+        box(frame, fx - P * .75, fy - P * .75, P * 1.5, P * 1.5);
+        var hole = frame.firstChild.style;
+        hole.width = hole.height = Math.round(P) + 'px';
+        hole.left = hole.top = Math.round(P * .25 - 5) + 'px';
+        for (var j = 0; j < 3; j++) {
+          if (line[j] === t.trying || line[j] === t.done) put(line[j], P, P, fx, fy);
+          else put(line[j], P, P, x + P / 2 + j * (P + gap), y);
+        }
+      };
+      t.tap = function (it) {
+        if (it !== right) { tryAndReturn(it, right); return; }
+        removeClass(it.inner, 'pulse');
+        t.done = it;
+        knock(392);
+        relayout();
+        solved();
+      };
+      return t;
+    }
+  };
 
   // ---------- ステージえらび ----------
   function onRelease(el, fn) {
@@ -997,6 +1255,7 @@ rt { font-size: 18px; }
     drawTabs(); drawStageList();
     newLevel = 0;
     document.getElementById('goal').style.display = 'none';
+    calmEl.style.display = 'none';
     document.getElementById('stages').style.display = 'block';
     phase = 'select';
   }
